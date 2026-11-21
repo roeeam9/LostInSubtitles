@@ -7,3 +7,18 @@
 - **Error types (v1):** meaning error, literal idiom, omission, wrong tone.
 - **Size (v1):** ~6,000 pairs, ~150 hand-labeled real pairs for testing.
 - **Scope:** single line, no scene context. Context-dependent wordplay is out of scope.
+
+## 2026-11-11 (instructor feedback)
+- **Errors come from real LLM translations, not injection.** A cheap, generic LLM translates the English lines; differences from the OpenSubtitles human translation form the error dataset.
+- **Main label is binary** (`correct` / `error`). Error type is kept for analysis.
+- **Main model:** a small BERT-like detector that receives two sentences (source and translation). LLMs serve as baselines.
+- **Optional:** a small generative model fine-tuned to fix flagged lines.
+- **Story:** a cheap LLM plus a small detector is cheaper than a dedicated high-quality translation model for every language.
+
+## 2026-11-18 (course announcement)
+- No paid LLM budget this semester. Use free options: Groq, Gemini AI Studio, OpenRouter free models, or Ollama locally.
+- Interim report (week 9) is graded (20%). Repo must stay public and contain the proposal slides.
+
+## 2026-11-21
+- **Labeling in layers:** alignment filter, similarity score, LLM judge, manual check with Cohen's kappa. Reason: a different translation is not always a wrong one.
+- **Split by title**, to avoid leakage between train and test.

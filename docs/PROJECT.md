@@ -15,11 +15,12 @@ missing parts, wrong tone, names translated as words. There is no labeled datase
 
 ## Task
 Input: an English subtitle line and its Hebrew subtitle.
-Output: `correct`, or one error type: `meaning_error`, `literal_idiom`, `omission`, `wrong_tone`.
+Output: `correct` or `error` (binary). Error type is analyzed separately.
+The Hebrew translation is produced by a cheap, generic LLM.
 
 ## Data
 - Correct pairs from OpenSubtitles (OPUS), English–Hebrew.
-- Error pairs: an LLM injects one error of a given type into a correct pair. Label known by construction.
+- A cheap LLM translates the English lines. Differences from the human translation are labeled in layers (similarity, LLM judge, manual check).
 - Real test set: ~150 real pairs labeled by hand.
 
 ## Methods to compare
@@ -32,4 +33,5 @@ Output: `correct`, or one error type: `meaning_error`, `literal_idiom`, `omissio
 ## Research questions
 - Does a small fine-tuned model beat a large prompted model on this task?
 - Which error types are hardest to detect?
-- Do models trained on injected errors catch real ones?
+- Do models trained on errors of an LLM translator also catch errors of human translators?
+- Is a small detector cheaper than a large LLM judge, at similar quality?
