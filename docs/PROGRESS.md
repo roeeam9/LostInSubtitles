@@ -8,10 +8,16 @@
 ## 2026-11-21
 - Updated README and docs to the revised plan.
 
-## Next (interim report, week 9)
-- [ ] Update the proposal slides to the feedback and upload them (PDF + PPTX).
-- [ ] Download OpenSubtitles EN–HE from OPUS, clean and filter alignment.
-- [ ] Pick a free LLM translator. Pilot on 200 lines and read them by hand.
+## 2026-12-03
+- Updated the proposal slides to the feedback (`slides/proposal_v2.pdf`, `.pptx`) and sent them to the instructor.
+- Downloaded OpenSubtitles EN–HE from OPUS (29.9M pairs). Built a filtered pool of 108,459 pairs from 35,685 titles.
+- Pilot: translated 200 lines (one per title) with GPT-OSS 20B on Groq. First manual check: ~23% real errors, ~11% of pairs not directly comparable to the human subtitle. Details in the README.
+- Interim report moved to Dec 16.
+
+## Next (interim report, Dec 16)
+- [x] Update the proposal slides to the feedback and upload them (PDF + PPTX).
+- [x] Download OpenSubtitles EN–HE from OPUS, clean and filter alignment.
+- [x] Pick a free LLM translator. Pilot on 200 lines and read them by hand.
 - [ ] Translate a few thousand lines in batches. Save prompt, model, temperature and output.
 - [ ] Build the layered labels. Label ~150 real test pairs and ~100 for the label-quality check.
 - [ ] EDA (sanity, coverage, realism, variability, label quality, leakage, balance, difficulty).
@@ -19,4 +25,5 @@
 - [ ] First fine-tuning run of the cross-encoder.
 - [ ] Error analysis grouped by cause.
 - [ ] Review at least three papers (quality estimation, critical error detection, OpenSubtitles).
+- [ ] Compare to an existing QE model (e.g. CometKiwi), if the instructor asks for it.
 - [ ] Interim slides, checked with the course midterm reviewer bot.

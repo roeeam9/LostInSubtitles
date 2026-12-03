@@ -5,7 +5,7 @@ Detecting translation errors in English to Hebrew subtitles with LLMs.
 Course project, **Large Language Models and Their Applications**, Bar-Ilan University.
 Author: Roee Amsalem
 
-> Status: proposal approved with changes (Nov 2026). Working toward the interim report (week 9). Slides are in [`slides/`](slides/). Progress log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+> Status: proposal updated after the instructor's feedback (`slides/proposal_v2.pdf`, Dec 3 2026). Pilot on 200 lines done. Working toward the interim report (Dec 16). Progress log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Project motivation
 
@@ -65,7 +65,7 @@ OpenSubtitles EN–HE pairs ──► alignment filter ──► cheap LLM trans
 ## Datasets
 
 - **Source pairs:** English–Hebrew aligned subtitle lines from OpenSubtitles (OPUS). Focus on comedies and sitcoms, where idioms and humor are common.
-- **Cheap LLM translations:** each English line is translated by a free, generic LLM (candidates: GPT-OSS 20B on Groq, Gemini Flash, a local Qwen through Ollama). Temperature is kept low, to get the translation the model really produces.
+- **Cheap LLM translations:** each English line is translated by a free, generic LLM: `openai/gpt-oss-20b` on Groq, temperature 0.2, `reasoning_effort="low"`. Model, prompt, temperature, output and token count are saved for every line.
 - **Real test set:** ~150 pairs labeled by hand. Used only for the final test, never for training or tuning.
 
 Splits are done by movie/show, so the same title never appears in both train and test.
@@ -111,7 +111,22 @@ TBD (interim report).
 
 ## Results
 
-TBD.
+### Pilot (200 lines, Dec 2026)
+
+Data: OpenSubtitles v2018 EN–HE from OPUS (29.9M pairs). After filtering (3–25 English words, length ratio 0.4–2.0, no Latin letters on the Hebrew side, no credits/song markers, dedup) and sampling 0.5% of the corpus, the pool has 108,459 pairs from 35,685 titles. The pilot takes 200 pairs, one per title. Sample: [`data/samples/pilot_200_translated.csv`](data/samples/pilot_200_translated.csv). Code: [`src/01_data_pilot.py`](src/01_data_pilot.py).
+
+First manual check (one annotator, to be verified):
+
+| | Lines | % |
+|---|---|---|
+| Correct | 119 | 59.5 |
+| Awkward, meaning kept | 35 | 17.5 |
+| Real error | 46 | 23.0 |
+
+- Most common errors: wrong word choice, literal idioms/slang, and **non-existent Hebrew words** (wrong inflection), which seems specific to Hebrew.
+- About 11% of the pairs can't be compared directly to the human subtitle: misaligned lines (3.5%), shortened or partial subtitles (5%), and a few real mistakes in the human subtitle (2.5%). This is why the labeling is layered.
+- Surface similarity is not enough: chrF between the cheap translation and the human subtitle separates real errors from the rest with AUC 0.61 only.
+- Cost: ~155 tokens per line with single-line requests, so the free tier (~200K tokens/day) allows ~1,250 lines/day. Batching is next.
 
 ## Limitations
 
@@ -121,7 +136,7 @@ are out of scope. A possible extension is to add the previous lines of the scene
 ## Repository structure
 
 ```
-slides/    proposal, interim and final presentations (PDF/PPTX)
+slides/    proposal (v1, v2), interim and final presentations (PDF/PPTX)
 src/       Python code (data, models, training, evaluation)
 notebooks/ numbered notebooks (EDA, baseline, experiments)
 configs/   experiment configs
