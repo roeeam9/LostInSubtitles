@@ -14,6 +14,13 @@
 - Pilot: translated 200 lines (one per title) with GPT-OSS 20B on Groq. First manual check: ~23% real errors, ~11% of pairs not directly comparable to the human subtitle. Details in the README.
 - Interim report moved to Dec 16.
 
+## 2026-12-04
+- Related work table with 6 papers (`docs/RELATED_WORK.md`). CometKiwi checked: covers Hebrew, non-commercial license, gated download. Usable as an off-the-shelf baseline.
+- Code for stages 02-05 (batch translation, layered labeling with an LLM judge, EDA + baselines, detector training) and shared helpers with unit tests.
+- Pilot figures in `visuals/`. Errors are more frequent in longer lines.
+- Labeling page for the hand labels.
+- Decision: all baselines are reference-free (source + translation only), like the detector. chrF vs. the human subtitle is used only to analyze labels.
+
 ## Next (interim report, Dec 16)
 - [x] Update the proposal slides to the feedback and upload them (PDF + PPTX).
 - [x] Download OpenSubtitles EN–HE from OPUS, clean and filter alignment.
@@ -24,6 +31,6 @@
 - [ ] Baseline: LLM zero-shot and embedding-similarity threshold.
 - [ ] First fine-tuning run of the cross-encoder.
 - [ ] Error analysis grouped by cause.
-- [ ] Review at least three papers (quality estimation, critical error detection, OpenSubtitles).
+- [x] Review at least three papers (quality estimation, critical error detection, OpenSubtitles).
 - [ ] Compare to an existing QE model (e.g. CometKiwi), if the instructor asks for it.
 - [ ] Interim slides, checked with the course midterm reviewer bot.

@@ -126,7 +126,27 @@ First manual check (one annotator, to be verified):
 - Most common errors: wrong word choice, literal idioms/slang, and **non-existent Hebrew words** (wrong inflection), which seems specific to Hebrew.
 - About 11% of the pairs can't be compared directly to the human subtitle: misaligned lines (3.5%), shortened or partial subtitles (5%), and a few real mistakes in the human subtitle (2.5%). This is why the labeling is layered.
 - Surface similarity is not enough: chrF between the cheap translation and the human subtitle separates real errors from the rest with AUC 0.61 only.
-- Cost: ~155 tokens per line with single-line requests, so the free tier (~200K tokens/day) allows ~1,250 lines/day. Batching is next.
+- Cost: ~155 tokens per line with single-line requests, so the free tier (~200K tokens/day) allows ~1,250 lines/day. `src/02_translate_batches.py` sends 20 lines per request to cut this down.
+- Errors are more common in longer lines: 9.6 English words on average for real errors vs. 7.3 for the rest.
+
+![Pilot overview](visuals/pilot_overview.png)
+![Lengths and references](visuals/pilot_lengths_refs.png)
+
+## How to run
+
+All stages run in Google Colab (GPU runtime for stages 03 and 05). Data lives in Google Drive under `MyDrive/LostInSubtitles/`. Each script is split into cells (`# %%`) and clones this repo to import `src/lis_utils.py`.
+
+| Stage | Script | Output |
+|---|---|---|
+| 1. Download, filter, pilot | `src/01_data_pilot.py` | `pool.csv`, `pilot_200_translated.csv` |
+| 2. Translate the main sample in batches (rerun daily, resumes) | `src/02_translate_batches.py` | `translations.jsonl` |
+| 3. Layered labels: LaBSE filter, similarity, LLM judge (GPT-OSS 120B), agreement with hand labels | `src/03_label.py` | `labels_pilot.csv`, `labels_main.csv` |
+| 4. EDA (8 checks) and reference-free baselines (LaBSE threshold, LLM zero-shot, CometKiwi optional) | `src/04_eda_baselines.py` | `eda_report.json`, `baselines.json`, title-level splits |
+| 5. Fine-tune detectors: XLM-R (`EN [SEP] HE`), Hebrew-only ablation, DictaBERT | `src/05_train_detector.py` | `detector_results.csv` |
+
+Unit tests for the shared helpers: `python -m pytest tests`. The Groq key goes in a Colab secret named `GROQ_API_KEY` (see `.env.example`).
+
+Hand labels are made with a small labeling page (one line at a time, keyboard shortcuts, CSV export).
 
 ## Limitations
 
@@ -143,7 +163,8 @@ configs/   experiment configs
 data/      datasets (JSON/CSV)
 results/   experiment results (CSV/JSON)
 visuals/   figures and visual abstract
-docs/      project notes, decisions and progress log
+tests/     unit tests for src/lis_utils.py
+docs/      project notes, decisions and progress log (related work: docs/RELATED_WORK.md)
 ```
 
 ## Team
