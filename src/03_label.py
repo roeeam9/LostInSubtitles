@@ -32,7 +32,8 @@ JUDGE_MODEL = 'openai/gpt-oss-120b'
 JUDGE_BATCH = 10
 SLEEP_SEC = 2.1
 ALIGN_MIN = 0.5          # layer 1: min LaBSE(en, he_ref)
-HI = 0.85                # layer 2: LaBSE(he_mt, he_ref) above this -> correct
+HI = 0.95                # layer 2: LaBSE(he_mt, he_ref) above this -> correct (0.85 let 22/50 pilot errors through)
+PROMPT_V = 'v2'
 
 JUDGE_PROMPT = (
     'You check Hebrew subtitle translations made by a machine. For each item you get the '
@@ -43,6 +44,11 @@ JUDGE_PROMPT = (
     'wrong meaning or wrong word, idiom or slang translated literally, a word that does not '
     'exist in Hebrew, missing or added content that changes the meaning, wrong numbers or '
     'names, or a tone change that changes the meaning. '
+    'Read every Hebrew word carefully: an invented form or a wrong verb pattern (binyan) '
+    'is an error even if the intended word can be guessed. Check that no English word was '
+    'confused with a similar-looking or similar-sounding word. '
+    'Not errors: the gender of "you" when the line does not tell it, a different but '
+    'reasonable spelling of a foreign name, and loose wording that keeps the meaning. '
     'Answer only with JSON: {"judgments": [{"id": <id>, "label": "correct" | "error", '
     '"error_type": "none" | "word" | "idiom" | "slang" | "nonword" | "omission" | '
     '"addition" | "number" | "name" | "grammar" | "other", "ref_usable": true | false}]}'
@@ -103,7 +109,7 @@ def judge_batch(rows, retries=3):
 
 # In pilot mode the judge sees every line, so we can measure it on all 200.
 to_judge = df if MODE == 'pilot' else df[df.layer == 'judge']
-cache_path = f'{PROC_DIR}/judge_cache_{MODE}.jsonl'
+cache_path = f'{PROC_DIR}/judge_cache_{MODE}_{PROMPT_V}.jsonl'
 cache = {}
 if os.path.exists(cache_path):
     with open(cache_path) as f:
