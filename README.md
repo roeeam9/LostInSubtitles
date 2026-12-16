@@ -5,7 +5,7 @@ Detecting translation errors in English to Hebrew subtitles with LLMs.
 Course project, **Large Language Models and Their Applications**, Bar-Ilan University.
 Author: Roee Amsalem
 
-> Status: proposal updated after the instructor's feedback (`slides/proposal_v2.pdf`, Dec 3 2026). Pilot on 200 lines done. Working toward the interim report (Dec 16). Progress log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+> Status: interim presentation given on Dec 16 2026 (`slides/interim.pdf`, `slides/interim.pptx`). Judge labeling is almost done; detector training is planned for January. Progress log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Project motivation
 
