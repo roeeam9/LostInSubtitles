@@ -22,3 +22,9 @@
 ## 2026-11-21
 - **Labeling in layers:** alignment filter, similarity score, LLM judge, manual check with Cohen's kappa. Reason: a different translation is not always a wrong one.
 - **Split by title**, to avoid leakage between train and test.
+
+## 2026-12-22 (after the interim presentation)
+- **The detector stays single-line.** Errors that need the scene are a stated limitation. In the pilot, 3 of the 50 hand-labeled errors clearly need context, and 3 more are borderline.
+- **Context is tested on the translator only** (`src/07_context_experiment.py`): the same 200 pilot lines, with and without the previous 3 lines, same model, same day, exact McNemar test.
+- **Fixes are split by who applies them:** the detector (cross-encoder, Hebrew encoder) or the translator (context). The interim slide mixed the two.
+- **Final test set:** 150 lines from titles that are not in the pilot or the main sample, one per title, not filtered and not judged.

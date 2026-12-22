@@ -21,6 +21,12 @@
 - Labeling page for the hand labels.
 - Decision: all baselines are reference-free (source + translation only), like the detector. chrF vs. the human subtitle is used only to analyze labels.
 
+## 2026-12-22
+- Interim presentation given on Dec 16.
+- Label status before the last judge run: 3,991 of 4,979 lines labeled (2,719 correct, 1,272 error), 156 dropped, 832 left.
+- Checked the causes slide against the hand labels: few errors really need context. See `DECISIONS.md`.
+- New code: `06_hand_test_set.py` (final test set) and `07_context_experiment.py` (context for the translator), with unit tests.
+
 ## Next (interim report, Dec 16)
 - [x] Update the proposal slides to the feedback and upload them (PDF + PPTX).
 - [x] Download OpenSubtitles EN–HE from OPUS, clean and filter alignment.

@@ -1,3 +1,6 @@
 groq
 pandas
 requests
+numpy
+scikit-learn
+scipy

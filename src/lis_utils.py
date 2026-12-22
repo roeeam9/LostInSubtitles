@@ -3,10 +3,13 @@
 Pure functions only (no API calls, no GPU), so they can be unit-tested offline.
 """
 import json
+import random
 import re
+from collections import deque
 
 import numpy as np
 import pandas as pd
+from scipy.stats import binomtest
 from sklearn.metrics import (cohen_kappa_score, f1_score, matthews_corrcoef,
                              precision_score, recall_score, roc_auc_score)
 from sklearn.model_selection import GroupShuffleSplit
@@ -33,6 +36,52 @@ def select_lines(pool, n, max_per_title=3, seed=42, exclude_ids=()):
     df = df.sample(frac=1, random_state=seed)
     df = df.groupby('imdb_id', sort=False).head(max_per_title)
     return df.head(n).reset_index(drop=True)
+
+
+def unseen_title_sample(pool, n, used_titles, seed=42):
+    """Sample n pairs, one per title, only from titles that were never used before."""
+    df = pool[~pool['imdb_id'].astype(str).isin({str(t) for t in used_titles})]
+    return select_lines(df, n, max_per_title=1, seed=seed)
+
+
+# ---------- scene context ----------
+
+def title_key(imdb_id):
+    """IMDb id as text without leading zeros (pandas drops them when it reads the CSV)."""
+    return str(imdb_id).lstrip('0')
+
+
+def collect_context(triples, targets, k=3, seed=42, keep_prob=0.005):
+    """Find the k English lines that come before each target line in its subtitle file.
+
+    triples: iterable of (file_id, en, he) in corpus order.
+    targets: {(title_key(imdb_id), en, he): pair_id}. The title is the third part of file_id.
+    The pool was built by a random draw per corpus line (01_data_pilot.py). Repeating the
+    same draws finds the exact line that was sampled, not just a line with the same text.
+    Returns {pair_id: [previous lines, oldest first]}. A line that opens a file gets [].
+    """
+    rng = random.Random(seed)
+    found, prev, current = {}, deque(maxlen=k), None
+    for file_id, en, he in triples:
+        en, he = en.strip(), he.strip()
+        if file_id != current:
+            current = file_id
+            prev.clear()
+        if rng.random() <= keep_prob:
+            pid = targets.get((title_key(file_id.split('/')[2]), en, he))
+            if pid is not None and pid not in found:
+                found[pid] = list(prev)
+        prev.append(en)
+    return found
+
+
+def context_message(context, line):
+    """User message for the translator: previous lines first, then the line to translate."""
+    if not context:
+        return f'Line to translate:\n{line}'
+    previous = '\n'.join(context)
+    return ('Previous lines of the scene (context only, do not translate them):\n'
+            f'{previous}\n\nLine to translate:\n{line}')
 
 
 # ---------- batch prompts (translation and judge) ----------
@@ -155,6 +204,16 @@ def apply_threshold(scores, t, higher_is_error=True):
 
 def kappa(a, b):
     return round(float(cohen_kappa_score(a, b)), 4)
+
+
+def paired_test(err_a, err_b):
+    """Compare two systems on the same lines (1 = error) with an exact McNemar test."""
+    a, b = np.asarray(err_a), np.asarray(err_b)
+    fixed = int(((a == 1) & (b == 0)).sum())
+    broken = int(((a == 0) & (b == 1)).sum())
+    p = binomtest(fixed, fixed + broken, 0.5).pvalue if fixed + broken else 1.0
+    return {'n': int(len(a)), 'errors_a': int(a.sum()), 'errors_b': int(b.sum()),
+            'fixed': fixed, 'broken': broken, 'p_value': round(float(p), 4)}
 
 
 def class_weights(y):

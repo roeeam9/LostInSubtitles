@@ -1,4 +1,5 @@
 import os
+import random
 import sys
 
 import numpy as np
@@ -72,3 +73,41 @@ def test_class_weights():
 def test_eda_summary():
     s = U.eda_summary(make_pool(3, 2))
     assert s['pairs'] == 6 and s['titles'] == 3
+
+
+def test_unseen_title_sample():
+    out = U.unseen_title_sample(make_pool(), 10, used_titles=['t0', 't1'])
+    assert len(out) == 10 and out['imdb_id'].is_unique
+    assert not out['imdb_id'].isin(['t0', 't1']).any()
+
+
+def test_collect_context_previous_lines_same_file_only():
+    files = ['en/2000/7/a.xml.gz'] * 4 + ['en/2000/7/b.xml.gz'] * 3
+    triples = [(f, f'line {i}\n', f'שורה {i}\n') for i, f in enumerate(files)]
+    targets = {('7', f'line {i}', f'שורה {i}'): i for i in (0, 3, 5)}
+    out = U.collect_context(triples, targets, k=2, keep_prob=1)
+    assert out == {0: [], 3: ['line 1', 'line 2'], 5: ['line 4']}
+
+
+def test_collect_context_picks_the_sampled_occurrence():
+    # The same text appears many times. Only the line drawn when the pool was built counts.
+    triples = [('en/2000/7/a.xml.gz', 'Come on, man.' if i % 2 else f'line {i}', 'x')
+               for i in range(400)]
+    rng = random.Random(42)
+    drawn = [i for i in range(400) if rng.random() <= 0.05]
+    first = next(i for i in drawn if i % 2)
+    out = U.collect_context(triples, {('7', 'Come on, man.', 'x'): 1}, k=1, keep_prob=0.05)
+    assert out == {1: [f'line {first - 1}']}
+
+
+def test_context_message():
+    assert U.context_message([], 'Hi.') == 'Line to translate:\nHi.'
+    msg = U.context_message(['A', 'B'], 'C')
+    assert msg.index('A\nB') < msg.index('Line to translate:\nC')
+
+
+def test_paired_test():
+    r = U.paired_test([1, 1, 1, 0, 0], [0, 0, 1, 1, 0])
+    assert (r['fixed'], r['broken'], r['errors_a'], r['errors_b']) == (2, 1, 3, 2)
+    assert U.paired_test([0, 1], [0, 1])['p_value'] == 1.0
+    assert U.paired_test([1] * 10, [0] * 10)['p_value'] < 0.01

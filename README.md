@@ -143,6 +143,8 @@ All stages run in Google Colab (GPU runtime for stages 03 and 05). Data lives in
 | 3. Layered labels: LaBSE filter, similarity, LLM judge (GPT-OSS 120B), agreement with hand labels | `src/03_label.py` | `labels_pilot.csv`, `labels_main.csv` |
 | 4. EDA (8 checks) and reference-free baselines (LaBSE threshold, LLM zero-shot, CometKiwi optional) | `src/04_eda_baselines.py` | `eda_report.json`, `baselines.json`, title-level splits |
 | 5. Fine-tune detectors: XLM-R (`EN [SEP] HE`), Hebrew-only ablation, DictaBERT | `src/05_train_detector.py` | `detector_results.csv` |
+| 6. Final test set: 150 new lines from unseen titles, for manual labeling | `src/06_hand_test_set.py` | `hand_test_to_label.csv` |
+| 7. Context experiment: translate the pilot with and without the previous 3 lines (translator only) | `src/07_context_experiment.py` | `context_experiment.json` |
 
 Unit tests for the shared helpers: `python -m pytest tests`. The Groq key goes in a Colab secret named `GROQ_API_KEY` (see `.env.example`).
 
@@ -150,8 +152,10 @@ Hand labels are made with a small labeling page (one line at a time, keyboard sh
 
 ## Limitations
 
-The model sees one line at a time. Errors that depend on wider context, like the "Hold the door / Hodor" wordplay in *Game of Thrones*,
-are out of scope. A possible extension is to add the previous lines of the scene as input.
+The detector sees one line at a time, so it cannot catch errors that depend on the scene. For example, "If he gets off..." was translated as
+"אם הוא יורד" (gets down), but in the scene it means "is acquitted". Out of the 50 hand-labeled errors in the pilot, 3 clearly depend on context and
+3 more are borderline. This is too few to measure a context-aware detector on a 150-line test set, so the detector stays single-line.
+Stage 7 checks the other side: whether the previous lines help the *translator* avoid these errors.
 
 ## Repository structure
 
