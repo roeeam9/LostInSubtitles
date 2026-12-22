@@ -101,12 +101,6 @@ def test_collect_context_picks_the_sampled_occurrence():
     assert out == {1: [f'line {first - 1}']}
 
 
-def test_context_message():
-    assert U.context_message([], 'Hi.') == 'Line to translate:\nHi.'
-    msg = U.context_message(['A', 'B'], 'C')
-    assert msg.index('A\nB') < msg.index('Line to translate:\nC')
-
-
 def test_paired_test():
     r = U.paired_test([1, 1, 1, 0, 0], [0, 0, 1, 1, 0])
     assert (r['fixed'], r['broken'], r['errors_a'], r['errors_b']) == (2, 1, 3, 2)

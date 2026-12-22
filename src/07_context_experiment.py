@@ -1,8 +1,9 @@
 # LostInSubtitles - does scene context help the cheap translator? (Google Colab, CPU is enough)
 # The detector stays single-line. This experiment is only about the translator.
 # The 200 pilot lines are translated twice on the same day with the same model:
-#   A) the line alone, with the original pilot prompt
-#   B) the line after the 3 English lines that come before it in the same subtitle file
+#   A) the line alone
+#   B) the line with the 3 English lines that come before it in the same subtitle file
+# Both versions use batches of 10 lines, because the free tier allows only 100 requests a day.
 # The judge checks both versions, and we count fixed and new errors (exact McNemar test).
 # Lines where the judge disagrees between A and B are exported for a blind manual check.
 
@@ -35,14 +36,19 @@ TEMPERATURE = 0.2
 K_LINES = 3
 JUDGE_BATCH = 10
 SLEEP_SEC = 2.1
-PROMPT_ALONE = ('You are a subtitle translator. Translate the English subtitle line '
-                'into natural Hebrew. Output only the Hebrew translation.')
-PROMPT_CONTEXT = ('You are a subtitle translator. You get the previous lines of a scene and '
-                  'one English subtitle line. Use the previous lines only to understand the '
-                  'meaning. Translate only the last line into natural Hebrew. '
-                  'Output only the Hebrew translation of that line.')
+MT_BATCH = 10
+OUTPUT_FORMAT = ('Answer only with JSON: '
+                 '{"translations": [{"id": <id>, "he": "<Hebrew translation>"}, ...]}')
+PROMPTS = {
+    'alone': ('You are a subtitle translator. You get a JSON list of unrelated English subtitle '
+              'lines from different movies, each with an id. Translate each line (en) into '
+              'natural Hebrew on its own. ' + OUTPUT_FORMAT),
+    'context': ('You are a subtitle translator. You get a JSON list of unrelated English subtitle '
+                'lines from different movies, each with an id and the previous lines of its scene. '
+                'Use the previous lines only to understand the meaning, do not translate them. '
+                'Translate each line (en) into natural Hebrew on its own. ' + OUTPUT_FORMAT)}
 CONTEXT_PATH = f'{PROC_DIR}/pilot_context.jsonl'
-MT_PATH = f'{PROC_DIR}/context_translations.jsonl'
+MT_PATH = f'{PROC_DIR}/context_translations_batch.jsonl'
 JUDGE_PATH = f'{PROC_DIR}/context_judge_v2.jsonl'
 client = Groq(api_key=userdata.get('GROQ_API_KEY'))
 
@@ -94,22 +100,27 @@ pilot['en'] = pilot['en'].map(U.strip_dash)
 pilot['he_ref'] = pilot['he_ref'].map(U.strip_dash)
 # Lines without previous lines are the same task in A and B, so they are left out.
 lines = pilot[pilot.pair_id.map(lambda i: bool(context.get(i)))].reset_index(drop=True)
-done = {(r['pair_id'], r['arm']) for r in read_jsonl(MT_PATH)}
-tokens = 0
-for i, r in enumerate(lines.itertuples()):
-    jobs = {'alone': (PROMPT_ALONE, r.en),
-            'context': (PROMPT_CONTEXT, U.context_message(context[r.pair_id], r.en))}
-    for arm, (system, user) in jobs.items():
-        if (r.pair_id, arm) in done:
-            continue
-        he, used = ask(TRANSLATOR, system, user, temperature=TEMPERATURE, reasoning_effort='low')
-        tokens += used
-        append_jsonl(MT_PATH, [{'pair_id': int(r.pair_id), 'arm': arm, 'he_mt': he,
-                                'model': TRANSLATOR, 'temperature': TEMPERATURE,
-                                'system': system, 'user': user, 'tokens': used}])
-        time.sleep(SLEEP_SEC)
-    if i % 25 == 0:
-        print(f'{i}/{len(lines)}, tokens {tokens:,}')
+for arm, system in PROMPTS.items():
+    for attempt in range(3):   # later passes pick up lines that were missing in the answer
+        done = {r['pair_id'] for r in read_jsonl(MT_PATH) if r['arm'] == arm}
+        todo = [r for r in lines.to_dict('records') if r['pair_id'] not in done]
+        if not todo:
+            break
+        print(f'{arm}: {len(todo)} lines to translate')
+        for batch in U.chunk(todo, MT_BATCH):
+            items = [{'id': r['pair_id'], 'en': r['en']} for r in batch]
+            if arm == 'context':
+                items = [{**x, 'previous': context[x['id']]} for x in items]
+            text, used = ask(TRANSLATOR, system, U.build_batch_payload(items, list(items[0])),
+                             temperature=TEMPERATURE, reasoning_effort='low',
+                             response_format={'type': 'json_object'})
+            got = U.parse_json_items(text, 'translations', [x['id'] for x in items])
+            append_jsonl(MT_PATH, [
+                {'pair_id': int(k), 'arm': arm, 'he_mt': v['he'].strip(), 'model': TRANSLATOR,
+                 'temperature': TEMPERATURE, 'prompt': system, 'batch_size': len(batch),
+                 'tokens': round(used / len(batch), 1)}
+                for k, v in got.items() if v.get('he', '').strip()])
+            time.sleep(SLEEP_SEC)
 mt = pd.DataFrame(read_jsonl(MT_PATH))
 print(mt.groupby('arm').tokens.agg(['count', 'mean']).round(0))
 

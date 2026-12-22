@@ -28,3 +28,4 @@
 - **Context is tested on the translator only** (`src/07_context_experiment.py`): the same 200 pilot lines, with and without the previous 3 lines, same model, same day, exact McNemar test.
 - **Fixes are split by who applies them:** the detector (cross-encoder, Hebrew encoder) or the translator (context). The interim slide mixed the two.
 - **Final test set:** 150 lines from titles that are not in the pilot or the main sample, one per title, not filtered and not judged.
+- Groq now allows 100 requests per day for the 20B translator (seen on Dec 22), so the context experiment sends 10 lines per request in both versions.

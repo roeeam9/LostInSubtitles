@@ -75,15 +75,6 @@ def collect_context(triples, targets, k=3, seed=42, keep_prob=0.005):
     return found
 
 
-def context_message(context, line):
-    """User message for the translator: previous lines first, then the line to translate."""
-    if not context:
-        return f'Line to translate:\n{line}'
-    previous = '\n'.join(context)
-    return ('Previous lines of the scene (context only, do not translate them):\n'
-            f'{previous}\n\nLine to translate:\n{line}')
-
-
 # ---------- batch prompts (translation and judge) ----------
 
 def chunk(items, size):
