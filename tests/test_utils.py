@@ -56,6 +56,16 @@ def test_title_split_has_no_overlap():
     assert len(tr) + len(va) + len(te) == 150
 
 
+def test_frozen_split_keeps_test_when_data_grows():
+    pool = make_pool(40)
+    first = pool[pool.imdb_id.isin([f't{i}' for i in range(30)])]
+    _, va, te, where = U.frozen_split(first)
+    tr2, va2, te2, where2 = U.frozen_split(pool, where)
+    assert set(te2.pair_id) == set(te.pair_id) and set(va2.pair_id) == set(va.pair_id)
+    assert len(tr2) + len(va2) + len(te2) == len(pool)
+    assert U.titles_overlap(tr2, va2, te2) == 0 and where2['t39'] == 'train'
+
+
 def test_metrics_and_threshold():
     y = np.array([0, 0, 1, 1])
     m = U.binary_metrics(y, np.array([0, 1, 1, 1]), np.array([0.1, 0.6, 0.7, 0.9]))

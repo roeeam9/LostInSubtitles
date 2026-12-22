@@ -28,7 +28,16 @@ os.makedirs(FIG_DIR, exist_ok=True)
 df = pd.read_csv(f'{PROC_DIR}/labels_main.csv')
 df = df[df.label.notna()].reset_index(drop=True)
 df['y'] = U.to_binary(df.label)
-train, val, test = U.title_split(df)
+# The split is created once and saved, so more labels never change the test set.
+SPLIT_PATH = f'{PROC_DIR}/title_split_v1.json'
+assignment = None
+if os.path.exists(SPLIT_PATH):
+    with open(SPLIT_PATH) as f:
+        assignment = json.load(f)
+train, val, test, assignment = U.frozen_split(df, assignment)
+with open(SPLIT_PATH, 'w') as f:
+    json.dump(assignment, f)
+print(f'{len(df)} labeled lines: train {len(train)}, val {len(val)}, test {len(test)}')
 for name, part in [('train', train), ('val', val), ('test', test)]:
     part.to_csv(f'{PROC_DIR}/split_{name}.csv', index=False)
 

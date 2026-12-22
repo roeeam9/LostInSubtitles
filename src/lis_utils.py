@@ -153,6 +153,23 @@ def title_split(df, test_size=0.15, val_size=0.15, seed=42, group_col='imdb_id')
             test.reset_index(drop=True))
 
 
+def frozen_split(df, assignment=None, group_col='imdb_id', **kw):
+    """Title split that stays fixed when more labels are added later.
+
+    assignment: {title: 'train' | 'val' | 'test'} from an earlier call, or None the first time.
+    New titles always go to train, so the validation and test sets never change.
+    Returns (train, val, test, assignment).
+    """
+    titles = df[group_col].astype(str)
+    if assignment is None:
+        parts = dict(zip(['train', 'val', 'test'], title_split(df, group_col=group_col, **kw)))
+        assignment = {str(t): name for name, part in parts.items() for t in part[group_col]}
+    where = titles.map(assignment).fillna('train')
+    assignment = {**assignment, **dict(zip(titles, where))}
+    train, val, test = (df[where == n].reset_index(drop=True) for n in ['train', 'val', 'test'])
+    return train, val, test, assignment
+
+
 def titles_overlap(*splits, group_col='imdb_id'):
     sets = [set(s[group_col]) for s in splits]
     return sum(len(a & b) for i, a in enumerate(sets) for b in sets[i + 1:])
