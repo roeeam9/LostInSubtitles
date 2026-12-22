@@ -7,6 +7,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 import lis_utils as U  # noqa: E402
+import run_stage  # noqa: E402
 
 
 def make_pool(n_titles=30, per_title=5):
@@ -111,3 +112,13 @@ def test_paired_test():
     assert (r['fixed'], r['broken'], r['errors_a'], r['errors_b']) == (2, 1, 3, 2)
     assert U.paired_test([0, 1], [0, 1])['p_value'] == 1.0
     assert U.paired_test([1] * 10, [0] * 10)['p_value'] < 0.01
+
+
+def test_split_cells():
+    src = '# header\n# %% Cell 1: setup\n!pip install x\na = 1\n# %% Cell 2: next\nb = a + 1\n'
+    cells = run_stage.split_cells(src)
+    assert len(cells) == 2 and '!pip' not in cells[0]
+    scope = {}
+    for c in cells:
+        exec(c, scope)
+    assert scope['b'] == 2
