@@ -137,3 +137,11 @@ def test_combination_and_bootstrap():
     assert auc(combined) > max(auc(a), auc(b))
     low, high = U.bootstrap_f1_diff(y, y, 1 - y, n=200)
     assert 0.9 < low <= high <= 1
+
+
+def test_auc_diff_and_prompt():
+    y = np.array([0, 1] * 50)
+    low, high = U.bootstrap_auc_diff(y, y, 1 - y, n=100)
+    assert low == high == 1
+    src = os.path.join(os.path.dirname(U.__file__), '04_eda_baselines.py')
+    assert U.read_prompt(src, 'ZS_PROMPT').startswith('For each item')

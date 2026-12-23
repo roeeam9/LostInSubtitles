@@ -2,9 +2,12 @@
 
 Pure functions only (no API calls, no GPU), so they can be unit-tested offline.
 """
+import ast
 import json
+import os
 import random
 import re
+import time
 from collections import deque
 
 import numpy as np
@@ -121,6 +124,42 @@ def is_daily_quota_error(err):
     return '429' in msg and ('per day' in msg or 'tpd' in msg or 'rpd' in msg)
 
 
+def read_jsonl(path):
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        return [json.loads(line) for line in f]
+
+
+def append_jsonl(path, records):
+    with open(path, 'a') as f:
+        for r in records:
+            f.write(json.dumps(r, ensure_ascii=False) + '\n')
+
+
+def ask(client, model, system, user, retries=4, **kw):
+    """One chat request: (text, total tokens). Waits on minute limits, raises on the daily quota."""
+    for attempt in range(retries):
+        try:
+            r = client.chat.completions.create(
+                model=model, messages=[{'role': 'system', 'content': system},
+                                       {'role': 'user', 'content': user}], **kw)
+            return r.choices[0].message.content.strip(), r.usage.total_tokens
+        except Exception as e:
+            if is_daily_quota_error(e) or attempt == retries - 1:
+                raise
+            print(f'Retry {attempt + 1}: {str(e)[:150]}')
+            time.sleep(15 * (attempt + 1))
+
+
+def read_prompt(path, name):
+    """Read a prompt constant from a stage script, so two stages use the same text."""
+    with open(path) as f:
+        source = f.read()
+    start = source.index(f'{name} = (') + len(f'{name} = ')
+    return ast.literal_eval(source[start:source.index('\n)', start) + 2])
+
+
 # ---------- layered labels ----------
 
 def layer_decision(sim_src_ref, sim_mt_ref, len_ratio, align_min=0.5,
@@ -231,6 +270,18 @@ def bootstrap_f1_diff(y, pred_a, pred_b, n=2000, seed=0):
     for _ in range(n):
         i = rng.integers(0, len(y), len(y))
         diffs.append(f1_score(y[i], a[i], zero_division=0) - f1_score(y[i], b[i], zero_division=0))
+    return [round(float(v), 3) for v in np.percentile(diffs, [2.5, 97.5])]
+
+
+def bootstrap_auc_diff(y, score_a, score_b, n=2000, seed=0):
+    """95% interval for AUC(a) - AUC(b) on the same lines."""
+    y, a, b = (np.asarray(v) for v in (y, score_a, score_b))
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(n):
+        i = rng.integers(0, len(y), len(y))
+        if 0 < y[i].sum() < len(y):
+            diffs.append(roc_auc_score(y[i], a[i]) - roc_auc_score(y[i], b[i]))
     return [round(float(v), 3) for v in np.percentile(diffs, [2.5, 97.5])]
 
 

@@ -69,9 +69,11 @@ def compute_metrics(p):
     return U.binary_metrics(p.label_ids, (probs >= 0.5).astype(int), probs)
 
 
-def run(model_name, use_source=True, seed=SEED, lr=LR, batch=BATCH):
+def run(model_name, use_source=True, seed=SEED, lr=LR, batch=BATCH, percent=100):
     set_seed(seed)
-    tag = model_name.split('/')[-1] + ('' if use_source else '_he_only') + f'_s{seed}'
+    tag = (model_name.split('/')[-1] + ('' if use_source else '_he_only')
+           + ('' if percent == 100 else f'_p{percent}') + f'_s{seed}')
+    fit = train if percent == 100 else train.sample(frac=percent / 100, random_state=seed)
     tok = AutoTokenizer.from_pretrained(model_name)
 
     def encode(df):
@@ -81,7 +83,7 @@ def run(model_name, use_source=True, seed=SEED, lr=LR, batch=BATCH):
         return Dataset.from_dict(enc)
 
     model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=2)
-    steps = EPOCHS * (len(train) // batch + 1)
+    steps = EPOCHS * (len(fit) // batch + 1)
     args = TrainingArguments(
         output_dir=f'/content/runs/{tag}', num_train_epochs=EPOCHS, learning_rate=lr,
         per_device_train_batch_size=batch, per_device_eval_batch_size=64,
@@ -89,8 +91,8 @@ def run(model_name, use_source=True, seed=SEED, lr=LR, batch=BATCH):
         metric_for_best_model='auc', save_total_limit=1, warmup_steps=steps // 10,
         weight_decay=0.01, fp16=torch.cuda.is_available(), seed=seed, report_to='none')
     trainer = WeightedTrainer(
-        class_weights=U.class_weights(train.y), model=model, args=args,
-        train_dataset=encode(train), eval_dataset=encode(val), processing_class=tok,
+        class_weights=U.class_weights(fit.y), model=model, args=args,
+        train_dataset=encode(fit), eval_dataset=encode(val), processing_class=tok,
         compute_metrics=compute_metrics,
         callbacks=[EarlyStoppingCallback(early_stopping_patience=3)])
     trainer.train()
@@ -98,7 +100,8 @@ def run(model_name, use_source=True, seed=SEED, lr=LR, batch=BATCH):
     probs = {n: error_probs(trainer.predict(encode(d)).predictions)
              for n, d in [('val', val), ('test', test), ('hand', hand)]}
     t, _ = U.best_threshold(val.y, probs['val'])
-    res = {'model': model_name, 'use_source': use_source, 'seed': seed, 'lr': lr, 'threshold': float(t),
+    res = {'model': model_name, 'use_source': use_source, 'seed': seed, 'lr': lr,
+           'train_lines': len(fit), 'threshold': float(t),
            'val': U.binary_metrics(val.y, U.apply_threshold(probs['val'], t), probs['val']),
            'test': U.binary_metrics(test.y, U.apply_threshold(probs['test'], t), probs['test']),
            'log': [h for h in trainer.state.log_history if 'eval_f1' in h or 'loss' in h]}
@@ -126,8 +129,12 @@ runs.append(run('dicta-il/dictabert'))
 # %% Cell 6: larger multilingual encoder
 runs.append(run('xlm-roberta-large', lr=1e-5, batch=16))
 
-# %% Cell 7: summary of the runs (final comparison is in 08_final_eval.py)
+# %% Cell 7: learning curve - would more training lines help?
+runs += [run('xlm-roberta-base', percent=p) for p in (25, 50)]
+
+# %% Cell 8: summary of the runs (final comparison is in 08_final_eval.py)
 rows = [{'model': r['model'], 'source': r['use_source'], 'seed': r['seed'],
+         'train_lines': r['train_lines'],
          'val_auc': r['val']['auc'], **r['test']} for r in runs]
-print(pd.DataFrame(rows)[['model', 'source', 'seed', 'val_auc', 'f1', 'precision', 'recall',
+print(pd.DataFrame(rows)[['model', 'source', 'seed', 'train_lines', 'val_auc', 'f1', 'precision', 'recall',
                           'mcc', 'auc']].to_string())

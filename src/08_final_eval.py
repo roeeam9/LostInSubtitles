@@ -59,9 +59,15 @@ for name, s in scores.items():
         row.update({f'{n}_{k}': m[k] for k in ['f1', 'precision', 'recall', 'mcc', 'auc']})
         row[f'{n}_diff_ci'] = U.bootstrap_f1_diff(d.y, preds[name][n],
                                                   preds['LaBSE + threshold'][n])
+        row[f'{n}_auc_diff_ci'] = U.bootstrap_auc_diff(d.y, s[n], scores['LaBSE + threshold'][n])
     rows.append(row)
 table = pd.DataFrame(rows)
 table.to_csv(f'{OUT_DIR}/final_eval.csv', index=False)
+for n, d in data.items():   # per-line scores, for the error analysis
+    out = pd.DataFrame({'pair_id': d.pair_id, 'y': d.y})
+    for name, s in scores.items():
+        out[name], out[f'{name} (pred)'] = s[n], preds[name][n]
+    out.to_csv(f'{OUT_DIR}/final_scores_{n}.csv', index=False)
 for n in data:
     print(f'\n{n} ({len(data[n])} lines, {data[n].y.mean():.0%} errors)')
     print(table[['method'] + [c for c in table if c.startswith(n + '_')]].to_string())
