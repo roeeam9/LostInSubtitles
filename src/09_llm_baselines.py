@@ -68,7 +68,7 @@ answers = pd.DataFrame(U.read_jsonl(CACHE)).drop_duplicates(['job', 'id'], keep=
 results = {}
 for job, (model, prompt, fields, effort, size, lines) in JOBS.items():
     a = answers[(answers.job == job) & answers.label.isin(['correct', 'error'])]
-    m = lines.merge(a, left_on='pair_id', right_on='id')
+    m = lines[['pair_id', 'y']].merge(a, left_on='pair_id', right_on='id')
     if len(m):
         pred = U.to_binary(m.label)
         results[job] = {**U.binary_metrics(m.y, pred), 'kappa': U.kappa(m.y, pred),
