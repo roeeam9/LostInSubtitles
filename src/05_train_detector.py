@@ -69,10 +69,11 @@ def compute_metrics(p):
     return U.binary_metrics(p.label_ids, (probs >= 0.5).astype(int), probs)
 
 
-def run(model_name, use_source=True, seed=SEED, lr=LR, batch=BATCH, percent=100):
+def run(model_name, use_source=True, seed=SEED, lr=LR, batch=BATCH, percent=100, save_dir=None):
     set_seed(seed)
     tag = (model_name.split('/')[-1] + ('' if use_source else '_he_only')
-           + ('' if percent == 100 else f'_p{percent}') + f'_s{seed}')
+           + ('' if percent == 100 else f'_p{percent}') + ('_demo' if save_dir else '')
+           + f'_s{seed}')
     fit = train if percent == 100 else train.sample(frac=percent / 100, random_state=seed)
     tok = AutoTokenizer.from_pretrained(model_name)
 
@@ -112,6 +113,12 @@ def run(model_name, use_source=True, seed=SEED, lr=LR, batch=BATCH, percent=100)
                       'pred': U.apply_threshold(probs[n], t)}).to_csv(
             f'{OUT_DIR}/pred_{n}_{tag}.csv', index=False)
     print(tag, 'test:', res['test'])
+    if save_dir:   # half precision, with the validation threshold next to the weights
+        model.config.id2label = {0: 'correct', 1: 'error'}
+        model.config.label2id = {'correct': 0, 'error': 1}
+        model.config.error_threshold = float(t)
+        model.half().save_pretrained(save_dir)
+        tok.save_pretrained(save_dir)
     del trainer, model
     torch.cuda.empty_cache()
     return res
@@ -135,7 +142,11 @@ runs += [run('xlm-roberta-base', percent=p) for p in (25, 50)]
 # %% Cell 8: the LaBSE encoder itself, fine-tuned on pairs (it already knows translation pairs)
 runs += [run('sentence-transformers/LaBSE', seed=s) for s in (42, 43, 44)]
 
-# %% Cell 9: summary of the runs (final comparison is in 08_final_eval.py)
+# %% Cell 9: one model for the live demo (the seed with the best validation AUC), saved to Drive
+DEMO_DIR = '/content/drive/MyDrive/LostInSubtitles/models/labse_detector'
+demo = run('sentence-transformers/LaBSE', seed=44, save_dir=DEMO_DIR)
+
+# %% Cell 10: summary of the runs (final comparison is in 08_final_eval.py)
 rows = [{'model': r['model'], 'source': r['use_source'], 'seed': r['seed'],
          'train_lines': r['train_lines'],
          'val_auc': r['val']['auc'], **r['test']} for r in runs]
