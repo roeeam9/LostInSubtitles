@@ -14,6 +14,10 @@ import numpy as np
 import pandas as pd
 from google.colab import drive
 from sentence_transformers import SentenceTransformer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 REPO = '/content/lostinsubtitles'
 sys.path.insert(0, f'{REPO}/src')
@@ -27,12 +31,30 @@ data = {n: pd.read_csv(f'{PROC_DIR}/split_{n}.csv') for n in ['val', 'test']}
 hand = pd.read_csv(f'{REPO}/data/samples/hand_test_150_labels.csv')
 hand['y'] = U.to_binary(hand.label_final)
 labse = SentenceTransformer('sentence-transformers/LaBSE')
-ea, eb = (labse.encode(hand[c].tolist(), normalize_embeddings=True) for c in ['en', 'he_mt'])
-hand['sim_src_mt'] = (ea * eb).sum(1)
 data['hand'] = hand
+
+
+def pair_features(d):
+    """Frozen LaBSE vectors of the two sides: u*v and |u-v|. Also returns the similarity."""
+    u, v = (labse.encode(d[c].tolist(), batch_size=128, normalize_embeddings=True)
+            for c in ['en', 'he_mt'])
+    return np.hstack([u * v, np.abs(u - v)]), (u * v).sum(1)
+
+
+train = pd.read_csv(f'{PROC_DIR}/split_train.csv')
+x_train, _ = pair_features(train)
+x = {n: pair_features(d) for n, d in data.items()}
+hand['sim_src_mt'] = x['hand'][1]
 
 # %% Cell 2: scores of every method (higher = more likely an error)
 scores = {'LaBSE + threshold': {n: -d.sim_src_mt.values for n, d in data.items()}}
+# Frozen embeddings + logistic regression. The regularization is chosen on validation.
+fits = [make_pipeline(StandardScaler(), LogisticRegression(C=c, max_iter=2000,
+                                                           class_weight='balanced'))
+        .fit(x_train, train.y) for c in [1e-4, 1e-3, 1e-2, 0.1]]
+best = max(fits, key=lambda m: roc_auc_score(data['val'].y, m.predict_proba(x['val'][0])[:, 1]))
+scores['Frozen LaBSE + logistic regression'] = {
+    n: best.predict_proba(x[n][0])[:, 1] for n in data}
 for path in sorted(glob.glob(f'{OUT_DIR}/pred_val_*.csv')):
     tag = os.path.basename(path)[len('pred_val_'):-len('.csv')]
     scores[tag] = {}

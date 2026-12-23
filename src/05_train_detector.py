@@ -132,7 +132,10 @@ runs.append(run('xlm-roberta-large', lr=1e-5, batch=16))
 # %% Cell 7: learning curve - would more training lines help?
 runs += [run('xlm-roberta-base', percent=p) for p in (25, 50)]
 
-# %% Cell 8: summary of the runs (final comparison is in 08_final_eval.py)
+# %% Cell 8: the LaBSE encoder itself, fine-tuned on pairs (it already knows translation pairs)
+runs += [run('sentence-transformers/LaBSE', seed=s) for s in (42, 43, 44)]
+
+# %% Cell 9: summary of the runs (final comparison is in 08_final_eval.py)
 rows = [{'model': r['model'], 'source': r['use_source'], 'seed': r['seed'],
          'train_lines': r['train_lines'],
          'val_auc': r['val']['auc'], **r['test']} for r in runs]
