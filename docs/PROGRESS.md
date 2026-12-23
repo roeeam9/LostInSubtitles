@@ -27,6 +27,12 @@
 - Checked the causes slide against the hand labels: few errors really need context. See `DECISIONS.md`.
 - New code: `06_hand_test_set.py` (final test set) and `07_context_experiment.py` (context for the translator), with unit tests.
 
+## 2026-12-23
+- Labels: 4,751 lines (3,131 correct, 1,620 error), 72 left for the judge.
+- First detector run (XLM-R base, seed 42), 705 test lines, judge labels: F1 0.685, MCC 0.47, AUC 0.79. The LaBSE threshold on the same lines: F1 0.693, MCC 0.48, AUC 0.81. The difference is within noise (95% bootstrap interval for the F1 difference: -0.05 to 0.04).
+- Not run yet: Hebrew-only ablation, DictaBERT, more seeds. The zero-shot and CometKiwi baselines were measured on an earlier split and must be rerun on the frozen one.
+- Final hand-labeled test set: labeling in progress.
+
 ## Next (interim report, Dec 16)
 - [x] Update the proposal slides to the feedback and upload them (PDF + PPTX).
 - [x] Download OpenSubtitles EN–HE from OPUS, clean and filter alignment.
