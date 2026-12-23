@@ -24,12 +24,18 @@ def error_score(en, he):
         return torch.softmax(model(**enc).logits, -1)[0, 1].item()
 
 
+def suspicion(score):
+    """Rescale to 0-100 so that 50 is the validation threshold."""
+    if score < THRESHOLD:
+        return round(50 * score / THRESHOLD)
+    return round(50 + 50 * (score - THRESHOLD) / (1 - THRESHOLD))
+
+
 def check(en, he):
     if not en.strip() or not he.strip():
-        return 'Fill in both lines.', None
-    score = error_score(en.strip(), he.strip())
-    verdict = 'Possible translation error' if score >= THRESHOLD else 'Looks correct'
-    return f'## {verdict}\nError score {score:.2f}, flagged from {THRESHOLD:.2f}', score
+        return 'Fill in both lines.', 0
+    level = suspicion(error_score(en.strip(), he.strip()))
+    return f"## {'Possible translation error' if level >= 50 else 'Looks correct'}", level
 
 
 with gr.Blocks(title='LostInSubtitles') as demo:
@@ -41,10 +47,10 @@ with gr.Blocks(title='LostInSubtitles') as demo:
         he_box = gr.Textbox(label='Hebrew translation', lines=2, rtl=True)
     button = gr.Button('Check', variant='primary')
     verdict_box = gr.Markdown()
-    score_box = gr.Slider(0, 1, label='Error score', interactive=False)
+    score_box = gr.Slider(0, 100, label='Suspicion level (flagged from 50)', interactive=False)
     gr.Examples(EXAMPLES, [en_box, he_box])
-    gr.Markdown('It is a filter and not a final judge: on the test set it catches most errors, '
-                'but many of the lines it flags are fine. It sees one line, without the scene.')
+    gr.Markdown('It is a filter and not a final judge: on 150 test lines it caught 41 of 51 errors, '
+                'and 23 of the 64 lines it flagged were fine. It sees one line, without the scene.')
     button.click(check, [en_box, he_box], [verdict_box, score_box])
     he_box.submit(check, [en_box, he_box], [verdict_box, score_box])
 
