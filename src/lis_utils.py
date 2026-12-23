@@ -12,7 +12,7 @@ from collections import deque
 
 import numpy as np
 import pandas as pd
-from scipy.stats import binomtest
+from scipy.stats import binomtest, rankdata
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (cohen_kappa_score, f1_score, matthews_corrcoef,
                              precision_score, recall_score, roc_auc_score)
@@ -262,27 +262,35 @@ def fit_combination(y, *scores):
     return lambda *s: model.predict_proba((np.column_stack(s) - mean) / std)[:, 1]
 
 
+def _resample(y, a, b, n, seed):
+    """n bootstrap samples of the same lines for the labels and for two systems."""
+    y, a, b = (np.asarray(v) for v in (y, a, b))
+    i = np.random.default_rng(seed).integers(0, len(y), (n, len(y)))
+    return y[i], a[i], b[i]
+
+
+def _interval(diffs):
+    return [round(float(v), 3) for v in np.percentile(diffs, [2.5, 97.5])]
+
+
 def bootstrap_f1_diff(y, pred_a, pred_b, n=2000, seed=0):
     """95% interval for F1(a) - F1(b) on the same lines."""
-    y, a, b = (np.asarray(v) for v in (y, pred_a, pred_b))
-    rng = np.random.default_rng(seed)
-    diffs = []
-    for _ in range(n):
-        i = rng.integers(0, len(y), len(y))
-        diffs.append(f1_score(y[i], a[i], zero_division=0) - f1_score(y[i], b[i], zero_division=0))
-    return [round(float(v), 3) for v in np.percentile(diffs, [2.5, 97.5])]
+    y, a, b = _resample(y, pred_a, pred_b, n, seed)
+    f1 = lambda p: 2 * (y & p).sum(1) / np.maximum(y.sum(1) + p.sum(1), 1)
+    return _interval(f1(a) - f1(b))
 
 
 def bootstrap_auc_diff(y, score_a, score_b, n=2000, seed=0):
     """95% interval for AUC(a) - AUC(b) on the same lines."""
-    y, a, b = (np.asarray(v) for v in (y, score_a, score_b))
-    rng = np.random.default_rng(seed)
-    diffs = []
-    for _ in range(n):
-        i = rng.integers(0, len(y), len(y))
-        if 0 < y[i].sum() < len(y):
-            diffs.append(roc_auc_score(y[i], a[i]) - roc_auc_score(y[i], b[i]))
-    return [round(float(v), 3) for v in np.percentile(diffs, [2.5, 97.5])]
+    y, a, b = _resample(y, score_a, score_b, n, seed)
+    pos = y.sum(1)
+    ok = (pos > 0) & (pos < y.shape[1])
+    y, a, b, pos = y[ok], a[ok], b[ok], pos[ok]
+    neg = y.shape[1] - pos
+
+    def auc(s):   # rank formula, ties get the mean rank
+        return ((rankdata(s, axis=1) * y).sum(1) - pos * (pos + 1) / 2) / (pos * neg)
+    return _interval(auc(a) - auc(b))
 
 
 def paired_test(err_a, err_b):

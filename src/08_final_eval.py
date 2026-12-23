@@ -61,14 +61,25 @@ for path in sorted(glob.glob(f'{OUT_DIR}/pred_val_*.csv')):
     for n, d in data.items():
         p = pd.read_csv(f'{OUT_DIR}/pred_{n}_{tag}.csv').set_index('pair_id').prob_error
         scores[tag][n] = p.loc[d.pair_id].values
-base = [t for t in scores if t.startswith('xlm-roberta-base_s')]
-scores['XLM-R base, mean of seeds'] = {
-    n: np.mean([scores[t][n] for t in base], axis=0) for n in data}
-combine = U.fit_combination(data['val'].y, scores['XLM-R base, mean of seeds']['val'],
-                            scores['LaBSE + threshold']['val'])
-scores['XLM-R base + LaBSE'] = {
-    n: combine(scores['XLM-R base, mean of seeds'][n], scores['LaBSE + threshold'][n])
-    for n in data}
+
+
+def mean_of_seeds(prefix):
+    tags = [t for t in scores if t.startswith(prefix)]
+    print(prefix, len(tags), 'seeds')
+    return {n: np.mean([scores[t][n] for t in tags], axis=0) for n in data}
+
+
+def combine(*names):
+    """Logistic regression on the scores of several methods, fit on validation."""
+    f = U.fit_combination(data['val'].y, *[scores[m]['val'] for m in names])
+    return {n: f(*[scores[m][n] for m in names]) for n in data}
+
+
+scores['XLM-R base, mean of seeds'] = mean_of_seeds('xlm-roberta-base_s')
+scores['Fine-tuned LaBSE, mean of seeds'] = mean_of_seeds('LaBSE_s')
+scores['XLM-R base + LaBSE'] = combine('XLM-R base, mean of seeds', 'LaBSE + threshold')
+scores['Fine-tuned LaBSE + XLM-R'] = combine('Fine-tuned LaBSE, mean of seeds',
+                                             'XLM-R base, mean of seeds')
 
 # %% Cell 3: results
 preds, rows = {}, []
@@ -93,3 +104,27 @@ for n, d in data.items():   # per-line scores, for the error analysis
 for n in data:
     print(f'\n{n} ({len(data[n])} lines, {data[n].y.mean():.0%} errors)')
     print(table[['method'] + [c for c in table if c.startswith(n + '_')]].to_string())
+
+# %% Cell 4: speed of the detector (the weights do not matter for the timing)
+import time
+import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+speed = {}
+for name in ['sentence-transformers/LaBSE', 'xlm-roberta-base']:
+    tok = AutoTokenizer.from_pretrained(name)
+    model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=2).eval()
+    for device in ['cuda', 'cpu'] if torch.cuda.is_available() else ['cpu']:
+        model.to(device)
+        lines = data['test'].head(640 if device == 'cuda' else 128)
+        with torch.no_grad():
+            for step in range(2):   # the first pass is a warm-up
+                start = time.time()
+                for batch in U.chunk(lines[['en', 'he_mt']].values.tolist(), 64):
+                    enc = tok(*map(list, zip(*batch)), truncation=True, max_length=128,
+                              padding=True, return_tensors='pt').to(device)
+                    model(**enc).logits.cpu()
+        speed[f'{name} on {device}'] = round(1000 * (time.time() - start) / len(lines), 2)
+with open(f'{OUT_DIR}/detector_speed.json', 'w') as f:
+    json.dump({'ms_per_line': speed}, f, indent=2)
+print('ms per line:', speed)
