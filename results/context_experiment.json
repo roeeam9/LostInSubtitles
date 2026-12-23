@@ -1,0 +1,22 @@
+{
+  "n": 198,
+  "errors_a": 65,
+  "errors_b": 71,
+  "fixed": 8,
+  "broken": 14,
+  "p_value": 0.2863,
+  "same_translation": 107,
+  "judge_flips_on_same": 7,
+  "different_translation": {
+    "n": 91,
+    "errors_a": 44,
+    "errors_b": 49,
+    "fixed": 5,
+    "broken": 10,
+    "p_value": 0.3018
+  },
+  "tokens_per_line": {
+    "alone": 61.0,
+    "context": 95.7
+  }
+}

@@ -29,3 +29,8 @@
 - **Fixes are split by who applies them:** the detector (cross-encoder, Hebrew encoder) or the translator (context). The interim slide mixed the two.
 - **Final test set:** 150 lines from titles that are not in the pilot or the main sample, one per title, not filtered and not judged.
 - Groq now allows 100 requests per day for the 20B translator (seen on Dec 22), so the context experiment sends 10 lines per request in both versions.
+
+## 2026-12-23
+- **LaBSE is also fine-tuned as a detector.** It was trained on translation pairs, so it is a natural starting point, and the similarity score carries signal that XLM-R misses.
+- **The final method is chosen by validation AUC**, not by the 150-line test set. Several methods were scored on that set, so the best number on it is optimistic.
+- **Context stays out of the pipeline:** no gain for the translator and 57% more tokens.

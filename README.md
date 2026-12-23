@@ -5,7 +5,7 @@ Detecting translation errors in English to Hebrew subtitles with LLMs.
 Course project, **Large Language Models and Their Applications**, Bar-Ilan University.
 Author: Roee Amsalem
 
-> Status: interim presentation given on Dec 16 2026 (`slides/interim.pdf`, `slides/interim.pptx`). Judge labeling is almost done; detector training is planned for January. Progress log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+> Status: interim presentation given on Dec 16 2026 (`slides/interim.pdf`, `slides/interim.pptx`). Labeling and the main training runs are done (Dec 23). Next: error analysis and the final presentation. Progress log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Project motivation
 
@@ -66,7 +66,7 @@ OpenSubtitles EN–HE pairs ──► alignment filter ──► cheap LLM trans
 
 - **Source pairs:** English–Hebrew aligned subtitle lines from OpenSubtitles (OPUS). Focus on comedies and sitcoms, where idioms and humor are common.
 - **Cheap LLM translations:** each English line is translated by a free, generic LLM: `openai/gpt-oss-20b` on Groq, temperature 0.2, `reasoning_effort="low"`. Model, prompt, temperature, output and token count are saved for every line.
-- **Real test set:** ~150 pairs labeled by hand. Used only for the final test, never for training or tuning.
+- **Real test set:** 150 lines from 150 unseen titles, labeled by one human annotator with LLM assistance ([`data/samples/hand_test_150_labels.csv`](data/samples/hand_test_150_labels.csv)). Used only for the final test, never for training or tuning.
 
 Splits are done by movie/show, so the same title never appears in both train and test.
 
@@ -99,7 +99,10 @@ Specific checkpoints will be fixed in the interim report.
 
 ## Training process and parameters
 
-TBD (interim report).
+- Data: 4,823 labeled lines (3,172 correct, 1,651 error). The split was frozen when 4,751 were labeled: 3,332 train, 714 validation, 705 test, no shared titles.
+- Input `EN [SEP] HE`, max length 128, cross-entropy with class weights, AdamW, learning rate 2e-5, batch 32, up to 6 epochs. The best epoch is chosen by validation AUC (patience 3).
+- Thresholds and the score combination (logistic regression) are fit on validation only.
+- Three seeds (42, 43, 44) for the main models, one seed for the ablations. Code: [`src/05_train_detector.py`](src/05_train_detector.py), [`src/08_final_eval.py`](src/08_final_eval.py).
 
 ## Metrics
 
@@ -110,6 +113,46 @@ TBD (interim report).
 - **Cost:** inference time and cost of the detector vs. a large LLM judge
 
 ## Results
+
+### Detectors (Dec 23, 2026)
+
+F1 is for the `error` class. "Test" is 705 lines with judge labels. "150 lines" is the final test set, labeled by one human annotator with LLM assistance. Full table: [`results/final_eval.csv`](results/final_eval.csv).
+
+| Method | Test F1 | Test AUC | 150 lines F1 | 150 lines AUC |
+|---|---|---|---|---|
+| LaBSE similarity + threshold | 0.69 | 0.81 | 0.65 | 0.78 |
+| Frozen LaBSE + logistic regression | 0.71 | 0.83 | 0.65 | 0.80 |
+| XLM-R, Hebrew side only (ablation) | 0.65 | 0.76 | 0.64 | 0.77 |
+| DictaBERT | 0.65 | 0.79 | 0.58 | 0.74 |
+| XLM-R base, 3 seeds averaged | 0.69 | 0.81 | 0.64 | 0.83 |
+| Fine-tuned LaBSE, 3 seeds averaged | 0.72 | 0.85 | 0.69 | 0.84 |
+| **XLM-R base + LaBSE similarity** (best validation AUC) | 0.71 | 0.85 | 0.68 | 0.86 |
+| Fine-tuned LaBSE + XLM-R | 0.71 | 0.84 | 0.75 | 0.86 |
+| GPT-OSS 20B, zero-shot | 0.62 | | 0.63 | |
+| GPT-OSS 120B, zero-shot | not fair* | | 0.66 | |
+| GPT-OSS 120B that sees the human subtitle (our labeling judge) | | | 0.75 | |
+
+\* The test labels come from the same 120B model.
+
+![F1 on the 150-line test set](visuals/final_hand_f1.png)
+
+- **Ranking improves, F1 is not proven.** XLM-R + LaBSE beats the similarity baseline in AUC on both sets (95% bootstrap intervals of the difference: 0.015 to 0.060 and 0.030 to 0.133). The F1 difference is within noise on both.
+- XLM-R alone only ties with the baseline. Encoders that start from LaBSE, which was trained on translation pairs, do better than XLM-R base on validation and test with all three seeds. On the 150 lines the seeds overlap.
+- The 0.75 of the last combination on the 150 lines was not the choice of the validation AUC, so it is not our headline number.
+- The Hebrew side alone already gives AUC 0.76. Many errors are visible without the source (invented words, broken Hebrew), and this is also a shortcut the detector can use.
+- XLM-R large collapsed to the majority class with the one configuration we tried (lr 1e-5, batch 16). This says nothing about larger models in general.
+- More training lines still help a little: AUC 0.76, 0.79, 0.80 with 25%, 50% and 100% of the lines (one seed, and seeds differ by up to 0.05).
+
+![Learning curve](visuals/learning_curve.png)
+
+### Label quality
+
+- The judge against the 150 lines: kappa 0.61, precision 0.71, recall 0.78.
+- The judge is not fully consistent. In the context experiment it saw 107 identical translations twice and changed its label on 7 of them (6.5%).
+
+### Does scene context help the translator?
+
+Not in this test. 198 pilot lines were translated twice by the same model, with and without the 3 previous lines. Judge errors: 65 without context, 71 with it (8 fixed, 14 new, exact McNemar p = 0.29), and context costs 57% more tokens. The sample is small, so a small effect in either direction is still possible.
 
 ### Pilot (200 lines, Dec 2026)
 
@@ -142,10 +185,12 @@ All stages run in Google Colab (GPU runtime for stages 03 and 05). Data lives in
 | 2. Translate the main sample in batches (rerun daily, resumes) | `src/02_translate_batches.py` | `translations.jsonl` |
 | 3. Layered labels: LaBSE filter, similarity, LLM judge (GPT-OSS 120B), agreement with hand labels | `src/03_label.py` | `labels_pilot.csv`, `labels_main.csv` |
 | 4. EDA (8 checks) and reference-free baselines (LaBSE threshold, LLM zero-shot, CometKiwi optional) | `src/04_eda_baselines.py` | `eda_report.json`, `baselines.json`, title-level splits |
-| 5. Fine-tune detectors: XLM-R (`EN [SEP] HE`), Hebrew-only ablation, DictaBERT | `src/05_train_detector.py` | `detector_results.csv` |
+| 5. Fine-tune detectors: XLM-R (`EN [SEP] HE`), LaBSE, Hebrew-only ablation, DictaBERT, XLM-R large, learning curve | `src/05_train_detector.py` | one `.json` and three `pred_*.csv` per run |
 | 6. Final test set: 150 new lines from unseen titles, for manual labeling | `src/06_hand_test_set.py` | `hand_test_to_label.csv` |
 | 7. Context experiment: translate the pilot with and without the previous 3 lines (translator only) | `src/07_context_experiment.py` | `context_experiment.json` |
 | 8. Final comparison of all methods on the test set and the 150-line hand test set | `src/08_final_eval.py` | `final_eval.csv` |
+| 9. Large models on the same lines: zero-shot 20B and 120B, and the labeling judge | `src/09_llm_baselines.py` | `llm_baselines.json` |
+| Figures (runs locally, from `results/`) | `src/make_figures.py` | `visuals/` |
 
 Unit tests for the shared helpers: `python -m pytest tests`. The Groq key goes in a Colab secret named `GROQ_API_KEY` (see `.env.example`).
 

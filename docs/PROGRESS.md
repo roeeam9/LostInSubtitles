@@ -34,16 +34,19 @@
 - Final test set: 150 lines, `data/samples/hand_test_150_labels.csv`, column `label_final` (51 errors). Labeled by one human annotator with LLM assistance. An LLM reviewed the labels before seeing the detector predictions; the annotator approved its 13 changes, and also approved the LLM labels for 18 lines he was unsure about. Agreement before the changes: 90%, kappa 0.79 (132 lines). `decided_by` shows the source of every label.
 - Detector on the 150 lines (seed 42): F1 0.62 (95% interval 0.51 to 0.71), precision 0.50, recall 0.80, AUC 0.79.
 
-## Next (interim report, Dec 16)
-- [x] Update the proposal slides to the feedback and upload them (PDF + PPTX).
-- [x] Download OpenSubtitles EN–HE from OPUS, clean and filter alignment.
-- [x] Pick a free LLM translator. Pilot on 200 lines and read them by hand.
-- [ ] Translate a few thousand lines in batches. Save prompt, model, temperature and output.
-- [ ] Build the layered labels. Label ~150 real test pairs and ~100 for the label-quality check.
-- [ ] EDA (sanity, coverage, realism, variability, label quality, leakage, balance, difficulty).
-- [ ] Baseline: LLM zero-shot and embedding-similarity threshold.
-- [ ] First fine-tuning run of the cross-encoder.
-- [ ] Error analysis grouped by cause.
-- [x] Review at least three papers (quality estimation, critical error detection, OpenSubtitles).
-- [ ] Compare to an existing QE model (e.g. CometKiwi), if the instructor asks for it.
-- [ ] Interim slides, checked with the course midterm reviewer bot.
+### Evening
+- Labeling finished: 4,823 lines (3,172 correct, 1,651 error). The last 72 are not in the frozen split.
+- Trained: XLM-R base and LaBSE (3 seeds each), Hebrew-only, DictaBERT, XLM-R large, and a learning curve. Results in the README and `results/`.
+- Best by validation AUC: XLM-R base + LaBSE similarity. AUC 0.85 on test and 0.86 on the 150 lines, against 0.81 and 0.78 for the similarity alone. F1 differences are within noise.
+- Failed run: XLM-R large (lr 1e-5, batch 16) predicts one class, AUC 0.52.
+- Context experiment: no improvement (65 vs. 71 errors of 198, p = 0.29).
+- Checked an earlier guess that translating in batches adds errors: the same 198 pilot lines had 62 judge errors one by one and 65 in batches of 10. No evidence for it. The judge marks 32% of the pilot as errors, the hand labels 23%, so the judge is stricter.
+- Large models on the same 150 lines: zero-shot 20B F1 0.63, zero-shot 120B 0.66, the labeling judge (sees the human subtitle) 0.75.
+
+## Next
+- [ ] CometKiwi on the frozen split and on the 150 lines (measured only on an earlier split).
+- [ ] Error analysis of the final detector: what it misses, grouped by cause.
+- [ ] Speed and cost of the detector vs. the large models (`08_final_eval.py`, cell 4).
+- [ ] Update the "causes" slide: separate fixes for the detector from fixes for the translator.
+- [ ] Final slides (PPTX + PDF).
+- [ ] Optional: a small model that corrects flagged lines.
