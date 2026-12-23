@@ -21,7 +21,7 @@ The precision means it fits as a filter that decides which lines a person or a l
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["29.9M subtitle pairs<br/>(OpenSubtitles)"] --> B["Filter and sample<br/>5,000 lines"]
     B --> C["Cheap LLM translates<br/>EN to HE (20B)"]
     C --> D["Layered labels:<br/>similarity + LLM judge (120B)<br/>+ human check"]
@@ -39,6 +39,8 @@ A large model labels the data once, with the human subtitle in front of it. A sm
 | Some girl you dated in high school, okay? | אישה מסוימת שפגשת במבוגרים, בסדר? | "high school" became "among adults" | error |
 | We became homeless. | הפכנו לנתקנים. | an invented Hebrew word | error |
 | How much time does she have? | כמה זמן יש לה? | same meaning | correct |
+
+The detector gets these four right. An error it misses: "That was the first time you said it" was translated with a wrong verb form, "שהגידת" instead of "שאמרת".
 
 ## What I learned
 
