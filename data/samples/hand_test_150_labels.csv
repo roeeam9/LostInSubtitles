@@ -1,0 +1,151 @@
+pair_id,imdb_id,year,en,he_ref,he_mt,model,label_human,label_claude
+68966,2125076,2012,"she came back... Yeah, we hated each other, okay?","היא חזרה... כן, שנאנו אחד את השנייה, בסדר?","היא חזרה... כן, אנחנו שונאנו זה את זה, בסדר?",openai/gpt-oss-20b,ok,major
+33320,699534,2006,"No family, but coworkers at the pet store said he's got no enemies.","הוא נקי מאז. אין משפחה, אבל אנשים שעוברים איתו בחנות לחיות, אומרים שאין לו אויבים.","אין משפחה, אבל עמיתים לעבודה בחנות חיות אמרו שאין לו אויבים.",openai/gpt-oss-20b,ok,ok
+14739,533406,1999,I am aware that my graduation may be posthumous.,אני יודעת שסיום הלימודים שלי יכול להתרחש לאחר המוות.,אני מודע לכך שהשחרור שלי עשוי להיות פוסט-מוותי.,openai/gpt-oss-20b,major,major
+104670,995868,2016,It is fortunate these young athletes play with their feet. Because it would appear the cat's got this one's tongue.,"מזל שהספורטאים הצעירים האלו משחקים עם הרגליים שלהם, כי נראה שהחתול בלע לבחור הזה את הלשון.","זה מזל שהספורטאים הצעירים האלה משחקים עם רגליהם. כי אם לא, ניראה שהחתול יש את שפתו של זה.",openai/gpt-oss-20b,major,major
+8807,106918,1993,Your life is mine.,אני יכול לשבור לך את השיניים,החיים שלך הם שלי.,openai/gpt-oss-20b,ok,ok
+30740,735148,2005,"For the last time, I am sorry.","בפעם האחרונה, אני מצטער.","לסוף, אני מצטער.",openai/gpt-oss-20b,major,major
+48126,1263600,2009,"Oh, hey, since you brought her up, how are things going with her, everything okay?","אם אנחנו כבר מדברים עליה, איך היחסים ביניכם? הכל טוב?","היי, מאז שהעלית את זה, איך העניינים עם היא, הכל בסדר?",openai/gpt-oss-20b,major,minor
+50649,1484250,2009,And he died.,והוא מת.,ואז הוא מת.,openai/gpt-oss-20b,ok,ok
+100577,5109844,2016,It's pasta day in the cafeteria.,זהו יום פסטה בקפטריה.,זה יום פסטה במזון.,openai/gpt-oss-20b,ok,major
+38980,795439,2007,So how's the detachment thing?,אז מה קורה עם בעיית התקשורת?,אז איך זה עם הפרדה?,openai/gpt-oss-20b,major,major
+96836,1211837,2016,I've stolen nothing. This is my power.,"לא גנבתי כלום, זה הכוח שלי.",לא גנבתי כלום. זה כוחי.,openai/gpt-oss-20b,ok,ok
+8608,697738,1992,"I like flowing, cascading hair.",אני אוהב שיער גולש.,"אני אוהב שיער זורם, מתנפץ.",openai/gpt-oss-20b,major,major
+69380,2168385,2012,"Because, when he told me what he did, his eyes relaxed.","כי כשהוא סיפר לי מה עשה, עיניו היו רגועות.","כי כשאמר לי מה הוא עשה, עיניו הרגיעו.",openai/gpt-oss-20b,major,major
+37030,1060047,2007,How much time does she have?,כמה זמן נשאר לה?,כמה זמן יש לה?,openai/gpt-oss-20b,ok,ok
+56577,1638442,2010,Hide the dog.,תחביא את הכלב.,הסתר את הכלב.,openai/gpt-oss-20b,ok,ok
+106819,6023820,2017,You should talk to my landlord.,תדבר עם בעל הבית שלי.,אתה צריך לדבר עם בעל הדירה שלי.,openai/gpt-oss-20b,ok,ok
+78353,2831590,2013,I love this detail.,אני אוהב את הפרט הזה .,אני אוהב את הפרט הזה.,openai/gpt-oss-20b,ok,ok
+107695,6334446,2017,"You told me that you don't believe in watches or clocks, so I don't really think","אמרת לי שאתה לא מאמין שעונים או שעונים, אז אני באמת לא חושב","אמרת לי שאתה לא מאמין בשעונים או שעונים, אז אני לא ממש חושב",openai/gpt-oss-20b,ok,ok
+34577,820736,2006,"Good people of Locksley, I have bad news.","אנשיה הטובים של לוקסלי, יש לי חדשות רעות.","אנשים טובים של לוקסלי, יש לי חדשות רעות.",openai/gpt-oss-20b,minor,minor
+69273,2155499,2012,Oh. - I didn't check the toilets.,לא בדקתי את השירותים.,אה. - לא בדקתי את השירותים.,openai/gpt-oss-20b,ok,ok
+67914,2006721,2012,I love our prenup!,אני אוהב את הסכם טרום הנישואים שלנו!,אני אוהב את הסכום שלנו!?,openai/gpt-oss-20b,major,major
+101418,5257552,2016,He'd taken my beautiful child and turned her into a criminal.,"אם כל כך דאגת לי, לא היית מחזיק בי כשבויה.",הוא לקח את הילדה היפה שלי והפך אותה לדורנית.,openai/gpt-oss-20b,major,major
+55777,1618484,2010,"Nah, you can handle all this.",את יכולה לטפל בכל זה.,"לא, אתה יכול להתמודד עם הכל.",openai/gpt-oss-20b,claude,ok
+36890,1048484,2007,You're gonna read it tonight.,אתה תקרא אותו הערב.,אתה הולך לקרוא את זה הלילה.,openai/gpt-oss-20b,ok,ok
+37480,1119944,2007,"Penelope, i know it's gotta be hard to keep reliving this.","פנלופי, אני יודע שיהיה לך קשה לשחזר זאת.","פנלופי, אני יודע שזה קשה להמשיך לחוות את זה.",openai/gpt-oss-20b,claude,minor
+9107,108265,1993,Just not a lot.,אבל לא הרבה,רק לא הרבה.,openai/gpt-oss-20b,ok,ok
+81626,2177771,2014,I don't feel very proud.,אני לא מרגיש גאה במיוחד.,אני לא מרגיש גאה.,openai/gpt-oss-20b,ok,ok
+66595,1535438,2012,That was the first time you said it.,זו היתה הפעם הראשונה שאמרת את זה.,זו הייתה הפעם הראשונה שהגידת את זה.,openai/gpt-oss-20b,major,major
+91052,3866836,2015,Tears for whores.,דמעות לזונות.,דמעות לחרשים.,openai/gpt-oss-20b,claude,major
+42614,1173174,2008,I don't want a word of this getting out. Is that understood?,"אני לא מוכן שאף מילה תדלוף החוצה, ברור?",אני לא רוצה שאף מילה מזה תצא החוצה. מבינים?,openai/gpt-oss-20b,ok,ok
+103569,5770430,2016,Can I call Vito? - No ...,אני יכול לקרוא לך ויטו?,האם אני יכול להתקשר לויטו? - לא …,openai/gpt-oss-20b,major,ok
+73958,2024432,2013,That's great. One lungful.,"מצויין, בנשיפה אחת.",זה נהדר. נשימה אחת.,openai/gpt-oss-20b,minor,minor
+90405,3682536,2015,"This is my everyday attire. And I apologize if it offends you, but... But you saw what she just did with the...","זה לבוש יומיומי שלי, וצר לי אם אתה נפגע מזה, אבל... ראיתם מה שהיא עשתה עכשיו עם ה... כלומר, ראיתם את זה.","זהו הלבוש היומיומי שלי. ואני מתנצל אם זה פוגע בך, אבל… אבל ראית מה היא עשתה עם…",openai/gpt-oss-20b,minor,minor
+2572,67824,1971,I'm off to work.,אני מחוץ לעבודה.,אני יוצא לעבודה.,openai/gpt-oss-20b,major,ok
+12412,120399,1997,Has all the fight gone out of you?,מה קרה? כל רוח הלחימה עזבה אותך?,האם כל המאבק נעלם ממך?,openai/gpt-oss-20b,minor,minor
+106738,6007580,2017,"Yeah, but he ain't dead or nothin'.","כן, אבל הוא לא מת או משהו כזה.","כן, אבל הוא לא מת או משהו.",openai/gpt-oss-20b,ok,ok
+89409,2446980,2015,"And, as if that weren't bad enough... I also discovered in the paperwork that our mops actually don't bear any similarities.",ואם זה לא היה מספיק גרוע... גיליתי במסמכים שהמגבים שלנו למעשה אפילו לא דומים.,"וגם, כאילו זה לא מספיק רע… גיליתי בתעודות שהמופים שלנו לא נראים דומים בכלל.",openai/gpt-oss-20b,minor,minor
+21965,305669,2003,I'm snapped. I'm snappy.,"יצאתי, אני בחוץ.",אני נשבר. אני מתפרץ.,openai/gpt-oss-20b,major,major
+107505,6263000,2017,No more shortages. No more buying grain from the west.,"לא יהיה יותר מחסור, לא נצטרך יותר לקנות מהמערב.",אין עוד חוסרים. אין עוד קניית דגן ממערב.,openai/gpt-oss-20b,ok,ok
+43738,1248345,2008,You're the reason we didn't have a 10th season!,את הסיבה שלא היתה לנו עונה עשירית!,אתה הסיבה שלא היה לנו עונה עשר!,openai/gpt-oss-20b,ok,ok
+14726,512880,1999,"So we ascertain this sculpture's whereabouts, Cordelia's whereabouts. - Then you rescue her.","אז נגלה היכן הפסל ממוקם, ואז נדע היכן קורדיליה נמצאת, ותלך להציל אותה.","לכן אנו מצאנו את מיקום הפסל, מיקום קורדיליה. - ואז אתה שומר אותה.",openai/gpt-oss-20b,major,major
+82958,3069212,2014,"If he does talk , I have not heard .","אםהואמדבר, אנילאשמעתי.","אם הוא מדבר, אני לא שמעתי.",openai/gpt-oss-20b,ok,ok
+64136,1964107,2011,I'm arresting you so your clients can get better representation.,אני עוצרת אותך כדי שהלקוחות שלך יקבלו ייצוג טוב יותר.,אני מעצר אותך כדי שהלקוחות שלך יוכלו לקבל ייצוג טוב יותר.,openai/gpt-oss-20b,major,major
+91074,3871926,2015,'How do you mean?,"""איך אתה מתכוון?","""איך אתה מתכוון?""",openai/gpt-oss-20b,ok,ok
+57538,1683170,2010,Not enough clutter.,לא מספיק מבולגן.,לא מספיק עומס.,openai/gpt-oss-20b,claude,minor
+40324,944322,2007,This ain't my first rodeo.,זאת לא הפעם הראשונה שלי.,זה לא הרודיו הראשון שלי.,openai/gpt-oss-20b,ok,ok
+26718,703025,2004,Lex gave it to you?,לקס נתן לך אותה?,לקס נתן לך את זה?,openai/gpt-oss-20b,ok,ok
+48618,1328997,2009,"You know, I'm going to let you handle the questions. I really need to get back to the family.","אתה יודע, אני אתן לך לנהל את התישאול כי אני חייבת לחזור למשפחות שלהם.","אתה יודע, אני הולך לתת לך לטפל בשאלות. אני באמת צריך לחזור למשפחה.",openai/gpt-oss-20b,claude,ok
+89103,1817771,2015,This is Friday night in my hometown.,יום שישי בלילה בעיר שלי.,זה ערב שישי בעיירה שלי.,openai/gpt-oss-20b,ok,ok
+50865,1496190,2009,Are you takingany medications?,אתה לוקח תרופות?,האם אתה לוקח תרופות?,openai/gpt-oss-20b,ok,ok
+89196,2091935,2015,"I mean, it pissed right in your face.","אני מתכוון, זה רגיז ממש פניך.","אני מתכוון, זה פצח ישר לפניך.",openai/gpt-oss-20b,major,major
+83487,3218702,2014,You don't get to tell me who I can put in a room and who I can't!,אתה לא מקבל להגיד לי שאני יכול להכניס לחדר ו שאני לא יכול!,אתה לא יכול להחליט מי אני יכול לשים בחדר ומי לא!,openai/gpt-oss-20b,minor,minor
+101403,5254184,2016,What will we do if he plays up before the race?,מה נעשה אם הוא יתעייף לפני המירוץ?,מה נעשה אם הוא מתגבר לפני המירוץ?,openai/gpt-oss-20b,major,major
+42546,1166835,2008,Do you own the bull?,השור בבעלותך?,האם אתה הבעלים של האייל?,openai/gpt-oss-20b,major,major
+68158,2064556,2012,Did you bring any cash?,הבאת כל הכסף?,הבאתי מזומן?,openai/gpt-oss-20b,minor,major
+8383,105151,1992,How are you?,מה שלומך?,מה שלומך?,openai/gpt-oss-20b,ok,ok
+45196,460810,2008,... In front of these people.,מול האנשים האלו.,... לפני האנשים האלה.,openai/gpt-oss-20b,ok,ok
+99442,4779132,2016,"If they've changed, if prison has cured them, There would be nothing to track.","אם הם השתנו, אם בכלא ריפא אותם, לא יהיה שום דבר כדי לעקוב אחר.","אם הם השתנו, אם הכלא ריפא אותם, לא היה שום דבר למעקב.",openai/gpt-oss-20b,ok,ok
+99729,4859646,2016,Just to the elevators.,רק למעלית.,רק למעליות.,openai/gpt-oss-20b,ok,ok
+78491,2855648,2013,'And they sought refuge in India.',והם חיפשו מקלט בהודו.,"""והם מצאו מקלט בהודו.""",openai/gpt-oss-20b,claude,ok
+53095,1319718,2010,We became homeless.,הפכנו לחסרי בית.,הפכנו לנתקנים.,openai/gpt-oss-20b,major,major
+79251,3031640,2013,"He made a promise, Michael.",הוא עשה טעות.,"הוא עשה הבטחה, מייקל.",openai/gpt-oss-20b,minor,minor
+29534,574125,2005,She always said Project is just another word for experiment.,היא תמיד אמרה שפרוייקט היא מילה נרדפת לניסוי.,היא תמיד אמרה שהפרויקט הוא רק מילה נוספת למבחן.,openai/gpt-oss-20b,ok,major
+45707,864761,2008,The hazard is all yours.,הסיכון כולו שלך.,הסיכון הוא שלך.,openai/gpt-oss-20b,ok,ok
+94522,4505566,2015,"To release Mary Peterson from duty, to forget she exists, to allow her to go on with her life.","כדי לשחרר מרי פטרסון מהחובה, לשכוח שהיא קיימת, כדי לאפשר להמשיך בחייה.","לשחרר את מרי פיטרסון משירות, לשכוח שהיא קיימת, לאפשר לה להמשיך בחייה.",openai/gpt-oss-20b,ok,ok
+29247,539415,2005,"No, but he's getting warmer.","לא, אבל הוא מתחמם.","לא, אבל הוא מתקרב.",openai/gpt-oss-20b,claude,ok
+26514,666264,2004,When do I play?,מתי אני מנגן?,מתי אני משחק?,openai/gpt-oss-20b,claude,ok
+27090,761361,2004,"Well, you've lasted 36 days, and yet, for one of you, this game is only moments away from being over.","החזקתם מעמד 36 ימים, אבל עבור אחד מכם, המשחק עומד להסתיים בעוד מספר רגעים.","למרות ששרדת 36 ימים, עבור אחד מכם המשחק הוא רק רגע מהסיום.",openai/gpt-oss-20b,major,minor
+25106,376541,2004,I love her.,אני אוהב אותה !,אני אוהב אותה.,openai/gpt-oss-20b,ok,ok
+22368,327698,2003,"""Gotcha,"" on your own show!","אכלת אותה, בתוכנית שלך!","""הבנתי,"" בתוכנית שלך!",openai/gpt-oss-20b,minor,major
+18850,705273,2001,Stop it.,מספיק עם זה!,הפסק.,openai/gpt-oss-20b,ok,ok
+29321,550486,2005,You will answer the call at 8:00 P.M.,"""תענה לשיחה ב-8 בערב.",אתה תענה לשיחה בשעה 20:00.,openai/gpt-oss-20b,ok,ok
+43733,1247756,2008,...the most dramatic pictures are showing American Marines in Baghdad city center pulling down a giant statue of Saddam Hussein.,"התמונות המרגשות ביותר מראות נחתים אמריקאיים במרכז בגדד, מפילים פסל ענקי של סאדאם חוסיין.",...הצילומים המדרמטיים ביותר מציגים מראיינים אמריקאים בבגדד משנים את פסל ענק של סדאם חוסיין.,openai/gpt-oss-20b,major,major
+40422,948191,2007,Seriously. Ever since Julie dumped him he's been depressed and mopey.,"ברצינות, מאז שג'ולי זרקה אותו, הוא מדוכא ומדוכדך.","באמת. מאז שג'ולי דילפה אותו, הוא במצב מצוק ומדוכא.",openai/gpt-oss-20b,major,major
+29248,539416,2005,I think I can risk it for the night.,אני חושב שאני אקח את הסיכון הלילה.,אני חושב שאני יכול לקחת סיכון ללילה.,openai/gpt-oss-20b,minor,minor
+9768,517634,1994,Let me do the talking. I know how to handle these types. Club doesn't open for an hour.,תן לי לדבר אני יודע איך לטפל בטיפוסים האלו המועדון יפתח רק בעוד שעה,תן לי לדבר. אני יודע איך להתמודד עם סוגים אלה. המועדון לא ייפתח לשעה.,openai/gpt-oss-20b,minor,minor
+65701,2091056,2011,"Everything's the same tired story with you. Now, go home!",הכל אותו סיפור מתיש איתך.,"הכל סיפור עייף זהה איתך. עכשיו, חזור הביתה!",openai/gpt-oss-20b,major,major
+93448,4304508,2015,"The bad news is it's still gonna hurt like hell, but it'll stop the bleeding and prevent infection.","החדשות הרעות היא שזה עדיין הולך לפגוע כמו גיהינום, אבל זה יהיה לעצור את הדימום ולמנוע זיהום.","החדשות הרעות הן שזה עדיין יכאיב כמו שטן, אבל זה יעצור את הדם וימנע זיהום.",openai/gpt-oss-20b,minor,minor
+23384,616594,2003,"Yes, with the mark day she disappeared.","כן, עם יום הסימן שהיא נעלמה.","כן, ביום הסימן היא נעלמה.",openai/gpt-oss-20b,minor,minor
+21682,257568,2003,"Bring it on, queen of the desert.","קדימה, מלכת המדבר.","בואי, מלכת המדבר.",openai/gpt-oss-20b,ok,ok
+28391,422093,2005,"Brian Simmons here on behalf... of Mrs. McCarter and Mrs. Simmons, your Honor.","בראיין סימונס כאן כתמיכה... לגברת. כרטר ו מר. סימונס, כבודה.","בריאן סימנס כאן מטעם... של גב' מקקרטר וג'ון סימנס, כבודכם.",openai/gpt-oss-20b,major,major
+63403,1875189,2011,"Wow, this guy's old school.",הבחור הזה מיושן.,"וואו, האיש הזה ישנה.",openai/gpt-oss-20b,major,major
+60755,1649573,2011,Are you aware of his current living situation?,אתה מודע למצב המגורים הנוכחיים שלו?,האם אתה מודע למצב מגוריו הנוכחי?,openai/gpt-oss-20b,ok,ok
+80504,3272332,2013,Your father's sister.,הדודה שלך דב. אחותך של אביך.,אחות אביך.,openai/gpt-oss-20b,ok,ok
+58418,1748781,2010,"Your brother's death, your father's honor.","המוות של אחיך, הכבוד של אביך.","מות אחיך, כבוד אביך.",openai/gpt-oss-20b,minor,minor
+32940,519764,2006,"Well, they wouldn't be civilians if they didn't have something to bitch about.",הם לא היו אזרחים אם לא היה להם מה להתלונן נראה לי שהפעם מגיע להם,"אם הם לא אזרחיים, הם חייבים להיות משהו לשנוא.",openai/gpt-oss-20b,major,major
+88402,4093830,2014,He also posted an inappropriate photo of her while she was at the mall yesterday.,הוא גם פרסם תמונה גסה שלה בזמן שהיא הייתה בקניון אתמול.,הוא גם פרסם תמונה לא מתאימה שלה בזמן שהייתה במרכז הקניות אתמול.,openai/gpt-oss-20b,ok,ok
+99269,4706430,2016,Paper said he hadn't been heard from since Tuesday.,"לפי העיתון, לא שמעו ממנו מאז יום שלישי.",העיתון אמר שלא נשמע ממנו מאז יום שלישי.,openai/gpt-oss-20b,claude,ok
+18102,394911,2001,"There's got to be a way to have our cake and eat it, too.",מוכרחת להיות דרך לאכול את העוגה ולהשאיר אותה שלמה.,היה צריך למצוא דרך לקבל את העוגה ולחזור עליה גם.,openai/gpt-oss-20b,major,major
+18828,705228,2001,What the fuck?,"מה,לעזאזל,אתהעושה?",מה זה קורה?,openai/gpt-oss-20b,major,minor
+21215,699541,2002,"Pazi Arombula, huh?",פאזי ארנבולה.,"פזי אמורבולה, אה?",openai/gpt-oss-20b,ok,ok
+102499,5522908,2016,"Oh, they went to the store to get solder, which is metal you melt to make science things.",הם הלכו לחנות לקנות חומר הלחמה. זאת מתכת שמתיכים כדי לעשות דברים מדעיים.,"אה, הם הלכו לחנות לקנות חוט נחושת, זה מתכת שאתה ממיס לייצר דברים מדעיים.",openai/gpt-oss-20b,claude,major
+3270,75166,1976,"Of course you do, because you are the consumer they want to target.","כמובן, כי את הצרכן שאליו הם פונים.","כמובן שאתה עושה את זה, כי אתה הצרכן שהמטרה שלהם.",openai/gpt-oss-20b,minor,minor
+14958,629700,1999,"She checks the name on the licence, finds out when he works, calls Marta Stevens.","היא בודקת את השם על הרישיון, מגלה מתי הוא עובד, מתקשרת למרתה סטיבנס,","היא בודקת את השם ברישיון, מגלה מתי הוא עובד, מתקשרת למרטה סטיבנס.",openai/gpt-oss-20b,ok,ok
+24413,337579,2004,"That pork be callin' me, too.",החזיר הזה קורא גם לי.,הבשר הזה גם קורא לי.,openai/gpt-oss-20b,minor,minor
+105194,4859592,2017,"Gentlemen, imagine an army not burdened with the weakness of ordinary soldiers.","רבותי, דמיינו צבא, ללא החולשות של החיילים הרגילים.","גברים, דמיינו צבא ללא העומס של חיילים רגילים.",openai/gpt-oss-20b,minor,minor
+95197,4626994,2015,Imagine my surprise.,תאר לעצמך כמה הופתעתי.,דמיינו את הפתיעתי.,openai/gpt-oss-20b,major,major
+35528,884690,2006,"Hey, mom, is it okay if I sit between dad and Christina?","אמא, זה בסדר עם אשב בין אבא לכריסטינה?","היי, אמא, אפשר לשבת בין אבא לכריסטינה?",openai/gpt-oss-20b,ok,ok
+90168,3532582,2015,"Yeah, but what?","כן, אבל מה?","כן, אבל מה?",openai/gpt-oss-20b,ok,ok
+7352,99580,1990,"Sir, I know I'm just another fingerprint duster here.","אדוני, אני יודע שאני רק עוד מאבק טביעות אצבע כאן.","סייר, אני רק עוד מטאטא טביעות אצבע כאן.",openai/gpt-oss-20b,claude,major
+31790,436697,2006,"And exhausted, I imagine...","ומותשת, אני מניחה.","ואני מותש, אני מניח...",openai/gpt-oss-20b,ok,ok
+77837,2758748,2013,"Ah, not too long.","אה, לא ארוך מדי.","אה, לא הרבה זמן.",openai/gpt-oss-20b,ok,ok
+90346,3672840,2015,"Tiberius, the criminal who killed Crassus and blinded Publius, stands here before you.","טבריה, הפלילי שהרג את קראסוס ועיוור את פובליוס, עומד כאן לפניכם.","טיבריאוס, הפושע שהרג את קראסוס והעיוון את פובלוס, עומד כאן לפנייך.",openai/gpt-oss-20b,major,major
+53798,1484331,2010,"You're gonna make me a cop, and you're gonna make me one now.","אתה תהפוך אותי לשוטר, ותעשה זאת מיד.","אתה עומד להפוך אותי למשטרה, ואתה עומד לעשות זאת עכשיו.",openai/gpt-oss-20b,major,major
+74726,2293138,2013,"However, the all-you-can-eat buffet is awesome!","בכל מקרה, מזנון אכול כפי יכולתך, הוא פנטסטי!",אבל הבופה הכל-ב-אחד הוא מדהים!,openai/gpt-oss-20b,major,major
+63952,1946616,2011,I mean how bad is he hurt?,אני מתכוונת: כמה חמור מצבו?,"אני מתכוון, כמה הוא פגוע?",openai/gpt-oss-20b,minor,minor
+52487,993920,2009,You know it doesn't like that name.,אתה יודע שזה לא כמו שם זה.,אתה יודע שהוא לא אוהב את השם הזה.,openai/gpt-oss-20b,ok,ok
+49433,1389861,2009,"Not only that, she's the best damn partner I ever had.","לא רק זה, היא השותפה הכי טובה שהייתה לי אי-פעם.","לא רק זה, היא החבר הכי טובה שאני אי פעם הכרתי.",openai/gpt-oss-20b,major,major
+106145,5734524,2017,"Look, I'm not saying what those assholes said was right, but we do seem to go out of our way to make them feel comfortable.","תראה, אני לא אומר מה החארות האלה אמר היה נכון אבל נראה שאנחנו עושים הכל כדי לגרום להם להרגיש בנוח.","הנה, אני לא אומר שהאדונים האלה אמרו את זה נכון, אבל נראה שאנחנו עושים מאמצים כדי להרגיש נוח.",openai/gpt-oss-20b,major,major
+52861,1231587,2010,"Some girl you dated in high school, okay?","סתם בחורה שיצאת איתה בתיכון, טוב?","אישה מסוימת שפגשת במבוגרים, בסדר?",openai/gpt-oss-20b,major,major
+19583,275847,2002,"Bad dog, barking at nothing!","כלב רע, לנבוח על כלום!","כלב רע, נובח על כלום!",openai/gpt-oss-20b,ok,ok
+42592,1172357,2008,"Actually, i was gonna rule it in.","למעשה, התכוונתי לכלול את זה.","למעשה, הייתי הולך לקבוע את זה.",openai/gpt-oss-20b,claude,minor
+101701,5341426,2016,You don't have any paint.,אין לכם צבע.,אין לך צבע.,openai/gpt-oss-20b,ok,ok
+104236,6095210,2016,Screw it. I can't reach it.,"לעזאזל, אני לא מגיע.",שברור. אני לא יכול להגיע אליו.,openai/gpt-oss-20b,major,major
+63241,1858708,2011,"She screamed Amanda was a lying whore, and that she had found something of Amanda's in Russell's bedroom.","היא צרחה שאמנדה היא זונה שקרנית, ושהיא מצאה חפצים של אמנדה בחדר השינה של ראסל.","היא צעקה שאמנדה היא שד שקרנית, ושהיא מצאה משהו מאמנדה בחדר של רולס.",openai/gpt-oss-20b,major,major
+60124,1628172,2011,So why would Zack steal Brian's car?,אז מדוע שזאק יגנוב את המכונית של בראיין?,לכן מדוע זאק גונב את רכב בריאן?,openai/gpt-oss-20b,major,minor
+92524,4172976,2015,He and madeline are getting a divorce.,הוא ומדלן מתגרשים.,הוא ומדליין מתחתנים.,openai/gpt-oss-20b,major,major
+70638,2273947,2012,But I just sent an image of Simon Fraser.,אבל הרגע שלחתי לך תמונה של סיימון פריסר.,אבל רק שלחתי תמונה של סיימון פרייזר.,openai/gpt-oss-20b,major,ok
+81694,2226495,2014,"Yeah, I should be on Gambizzi by lunch.","כן, בטח יעבירו אותי לגמביזי עד הצהריים.","כן, אני צריך להיות בגמביצי עד הצהריים.",openai/gpt-oss-20b,ok,ok
+10453,114188,1995,. Prairie Dogs are the best.,כלבי ערבה הם הטובים ביותר.,הדובים הפרייר הם הטובים ביותר.,openai/gpt-oss-20b,major,major
+16447,574140,2000,Oh my--,אוי יאבוי...,אוי יאללה,openai/gpt-oss-20b,minor,minor
+17656,245686,2001,We got to do something...,אנחנו חייבים לעשות משהו ...,חייבים לעשות משהו…,openai/gpt-oss-20b,ok,ok
+34515,815948,2006,"Using an alias,huh?",משתמשת בזהות בדויה?,"שימוש בדמות מזויפת, אה?",openai/gpt-oss-20b,minor,minor
+87174,3799958,2014,"So, you're just gonna hide the fact that you're pregnant?","אז, אתה פשוט להסתיר הולך העובדה שאת בהריון?","אז, אתה רק עומד להסתיר את העובדה שאתה בהריון?",openai/gpt-oss-20b,minor,minor
+48416,1296869,2009,Be careful with him.,תרחם עליו.,הייה זהיר איתו,openai/gpt-oss-20b,ok,ok
+101891,5366310,2016,"A monthly column in ""Playboy"" about sex?","טור חודשי בפלייבוי, על סקס.","עמודת עונה ב""פלייבוי"" על מין?",openai/gpt-oss-20b,major,major
+21562,942799,2002,"That makes you an accomplice, Marty.","זה עושה אותך שותף לעבירה, מרטי.","זה הופך אותך לשותף, מרטי",openai/gpt-oss-20b,claude,ok
+36239,1016119,2007,The room is completely soundproof.,החדר אטום לגמרי מקולות.,החדר מבודד צלילים לחלוטין,openai/gpt-oss-20b,ok,ok
+99009,4648928,2016,"I should have, uh... should have been there for you.",הייתי צריך להיות שם בשבילך.,"הייתי צריך, אה… צריך היה להיות שם בשבילך",openai/gpt-oss-20b,ok,ok
+50890,1497731,2009,They're on back order.,הם בהזמנה.,הם במצב הזמנה חוזרת,openai/gpt-oss-20b,claude,major
+44389,1267044,2008,And it's just a matter of time before someone discovers that.,וזה רק עניין של זמן עד שהדבר יתגלה.,והוא רק עניין של זמן עד שמישהו יגלה את זה,openai/gpt-oss-20b,major,minor
+44606,1287642,2008,"Were Papa to die, Mr Collins could put us out like that.","היה פאפא למות, מר קולינס יכול לשים אותנו ככה.","אם פפה מת, מר קולינס יכול להוציא אותנו כך",openai/gpt-oss-20b,ok,ok
+77795,2756142,2013,How can you be sure?,איך אתה יכול להיות בטוח?,איך אתה יכול להיות בטוח?,openai/gpt-oss-20b,ok,ok
+99779,4863898,2016,It's the landlord.,זה בעל הבית.,זה המושכר,openai/gpt-oss-20b,major,major
+46432,1054839,2009,This is gonna look great on the evening news.,זה ייראה נהדר בחדשות הערב.,זה ייראה נהדר בחדשות הערב,openai/gpt-oss-20b,ok,ok
+51927,1575290,2009,"Baboons have powerful jaws and huge canines, ideal for cracking shells.","לבבונים יש לסתות עוצמתיות וניבים ענקיים, אידיאלי עבור פיצוח קונכיות.","בבונים יש קשתות חזקות וקנים ענקיים, אידיאלי לפרוץ קליפות",openai/gpt-oss-20b,major,major
+17067,761318,2000,I haven't been asked to partake in one or anything yet.,"אני לא יודע אם יש ברית, לא התבקשתי להצטרף לאחת.",עדיין לא נבקשתי להשתתף באחת או משהו כזה,openai/gpt-oss-20b,claude,major
+16092,229260,2000,Find out who trashed my equipment.,ולמצוא את מי שהרס לי את הציוד.,גלה מי הרס את הציוד שלי,openai/gpt-oss-20b,ok,ok
+50053,1441107,2009,How did youtake him down?,כיצד חיסלת אותו?,איך הצלחת להוריד אותו?,openai/gpt-oss-20b,ok,ok
+11915,118571,1997,There is no rescue attempt?,אין כל נסיון הצלה?,אין ניסיון להצלה?,openai/gpt-oss-20b,ok,ok
+101670,5335392,2016,"Legacies make great families, Cosimo.","ירושות להפוך משפחות גדולות, קוזימו.","מורשת יוצרת משפחות נהדרות, קוזימו.",openai/gpt-oss-20b,claude,ok
+20571,539319,2002,Clearly he was the target of the attack tonight. Hurry back.,ברור לחלוטין שהוא היה המטרה של התקיפה הלילה תמהר חזרה,ברור שהוא היה היעד של ההתקפה הלילה. חזור מהר.,openai/gpt-oss-20b,ok,ok
+48425,1299653,2009,"Hey, I gotta call you back.","היי, אני חייב לחזור אליך.","היי, אני צריך להתקשר בחזרה.",openai/gpt-oss-20b,minor,minor
+64495,1993908,2011,"You know, that guy you almost killed is fine, by the way, thanks for asking.","אתה יודע, האדם שכמעט הרגת בסדר, דרך אגב, תודה ששאלת.","אתה יודע, האיש שהכרת כמעט להרוגו בסדר, למען המידע, תודה ששאלת.",openai/gpt-oss-20b,major,major
+104822,2872518,2017,Have you prayed about it?,האם התפללת על כך?,האם תפלת על זה?,openai/gpt-oss-20b,major,major
+7784,582963,1991,"Here, look, I can't open this thing.","הנה, תראי, אני לא יכול לפתוח את הדבר הזה.","הנה, תראה, אני לא יכול לפתוח את זה.",openai/gpt-oss-20b,ok,ok
+85509,3526226,2014,I'm assuming that's not some Colonial euphemism.,אני מניח שלא חלק לשון נקיה קולוניאלית.,אני מניח שזה לא איזו מטפורה קולוניאלית.,openai/gpt-oss-20b,claude,minor
+71916,2385365,2012,I always find one.,אני תמיד מוצא דרך.,אני תמיד מוצא אחד.,openai/gpt-oss-20b,claude,ok
+100053,4952842,2016,"You'd think the king of hellfire would be more of a flaming hot guy, but love these bad boys.","זה מצחיק, לא? אפשר לחשוב מלך הלפייר יהיה יותר של בחור החם בוער, מטרה אוהבת בחורים רעים אלה.","הייתי חושב שהמלך של אש הגיהנום יהיה יותר גבר בוערת, אבל אני אוהב את האופנים האלה.",openai/gpt-oss-20b,major,major
+85152,3481874,2014,Fuckin' no!,לא נכון!,לשון גזירה!,openai/gpt-oss-20b,major,major
