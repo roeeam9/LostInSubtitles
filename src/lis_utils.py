@@ -10,6 +10,7 @@ from collections import deque
 import numpy as np
 import pandas as pd
 from scipy.stats import binomtest
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (cohen_kappa_score, f1_score, matthews_corrcoef,
                              precision_score, recall_score, roc_auc_score)
 from sklearn.model_selection import GroupShuffleSplit
@@ -157,7 +158,7 @@ def frozen_split(df, assignment=None, group_col='imdb_id', **kw):
     """Title split that stays fixed when more labels are added later.
 
     assignment: {title: 'train' | 'val' | 'test'} from an earlier call, or None the first time.
-    New titles always go to train, so the validation and test sets never change.
+    New titles always go to train. A new line of a known title stays with its title.
     Returns (train, val, test, assignment).
     """
     titles = df[group_col].astype(str)
@@ -212,6 +213,25 @@ def apply_threshold(scores, t, higher_is_error=True):
 
 def kappa(a, b):
     return round(float(cohen_kappa_score(a, b)), 4)
+
+
+def fit_combination(y, *scores):
+    """Logistic regression on several scores (fit on the validation set). Returns a scorer."""
+    x = np.column_stack(scores)
+    mean, std = x.mean(0), x.std(0) + 1e-9
+    model = LogisticRegression(class_weight='balanced').fit((x - mean) / std, y)
+    return lambda *s: model.predict_proba((np.column_stack(s) - mean) / std)[:, 1]
+
+
+def bootstrap_f1_diff(y, pred_a, pred_b, n=2000, seed=0):
+    """95% interval for F1(a) - F1(b) on the same lines."""
+    y, a, b = (np.asarray(v) for v in (y, pred_a, pred_b))
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(n):
+        i = rng.integers(0, len(y), len(y))
+        diffs.append(f1_score(y[i], a[i], zero_division=0) - f1_score(y[i], b[i], zero_division=0))
+    return [round(float(v), 3) for v in np.percentile(diffs, [2.5, 97.5])]
 
 
 def paired_test(err_a, err_b):

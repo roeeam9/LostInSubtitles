@@ -145,6 +145,7 @@ All stages run in Google Colab (GPU runtime for stages 03 and 05). Data lives in
 | 5. Fine-tune detectors: XLM-R (`EN [SEP] HE`), Hebrew-only ablation, DictaBERT | `src/05_train_detector.py` | `detector_results.csv` |
 | 6. Final test set: 150 new lines from unseen titles, for manual labeling | `src/06_hand_test_set.py` | `hand_test_to_label.csv` |
 | 7. Context experiment: translate the pilot with and without the previous 3 lines (translator only) | `src/07_context_experiment.py` | `context_experiment.json` |
+| 8. Final comparison of all methods on the test set and the 150-line hand test set | `src/08_final_eval.py` | `final_eval.csv` |
 
 Unit tests for the shared helpers: `python -m pytest tests`. The Groq key goes in a Colab secret named `GROQ_API_KEY` (see `.env.example`).
 

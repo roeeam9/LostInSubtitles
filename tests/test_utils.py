@@ -126,3 +126,14 @@ def test_split_cells():
     for c in cells:
         exec(c, scope)
     assert scope['b'] == 2
+
+
+def test_combination_and_bootstrap():
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 2, 400)
+    a, b = y + rng.normal(0, 1, 400), y + rng.normal(0, 1, 400)
+    combined = U.fit_combination(y, a, b)(a, b)
+    auc = lambda s: U.binary_metrics(y, y, s)['auc']
+    assert auc(combined) > max(auc(a), auc(b))
+    low, high = U.bootstrap_f1_diff(y, y, 1 - y, n=200)
+    assert 0.9 < low <= high <= 1
