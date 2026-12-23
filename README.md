@@ -1,122 +1,62 @@
 # LostInSubtitles
 
-Detecting translation errors in English to Hebrew subtitles with LLMs.
+**Catching translation errors in English to Hebrew subtitles with a small fine-tuned model.**
 
-Course project, **Large Language Models and Their Applications**, Bar-Ilan University.
-Author: Roee Amsalem
+A cheap LLM translated *"He and Madeline are getting a divorce"* into Hebrew as *"He and Madeline are getting **married**"*.
+The sentence is fluent, so a viewer will not notice. This project trains a small detector that flags such lines, without needing a human translation to compare to.
 
-> Status: interim presentation given on Dec 16 2026 (`slides/interim.pdf`, `slides/interim.pptx`). Labeling and the main training runs are done (Dec 23). Next: error analysis and the final presentation. Progress log: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+`Python` `PyTorch` `Hugging Face Transformers` `scikit-learn` `LLM-as-a-judge` `knowledge distillation`
 
-## Project motivation
+## Key results
 
-Israelis watch most of their TV in English with Hebrew subtitles, so the subtitles carry the meaning.
-Bad subtitles are a known problem here. The most famous example: in the series *Rude Awakening*, the line
-"I had to chase Christian Slater down the street" was subtitled as "לרדוף אחרי מניח רעפים שהוא נוצרי".
-The translator didn't recognize the actor's name and translated it word by word.
+- **Built a labeled dataset of 4,823 lines** (1,651 errors) with real mistakes of a cheap LLM, starting from 29.9M subtitle pairs. The labels come from an LLM judge and were checked against human labels.
+- **The final detector** (fine-tuned XLM-R + a LaBSE similarity score) **caught 47 of 51 errors** on a separate 150-line test set, while flagging 87 lines (precision 0.54, recall 0.92).
+- **It ranks errors better than the similarity baseline:** AUC 0.86 vs. 0.78 (95% interval of the difference: 0.03 to 0.13). The F1 gain, 0.68 vs. 0.65, is within noise.
+- **Similar F1 to a 120B-parameter LLM** that gets the same input (0.68 vs. 0.66, also within noise).
 
-Today subtitles are checked by hand, and automatic quality scores only give one number without saying what went wrong.
-There is also no labeled English–Hebrew dataset of subtitle errors.
+![F1 on the 150-line test set](visuals/final_hand_f1.png)
 
-## Problem statement
+The precision means it fits as a filter that decides which lines a person or a large model should re-check, not as a final judge.
 
-A dedicated, high-quality subtitle translation model would solve the problem, and such models exist.
-But training and running one for every language pair is costly. A cheap, generic LLM is the practical choice, and it makes mistakes.
-We do not need a dedicated translator. We need a **small detector** that flags the mistakes of a cheap LLM translator, so they can be fixed.
+## How it works
 
-**Task.** Input: an English subtitle line and a Hebrew translation produced by a cheap LLM.
-Output: a binary label, `correct` or `error`.
-Error type (meaning, literal idiom, omission, wrong tone) is kept as a secondary analysis, not as the main label.
+```mermaid
+flowchart LR
+    A["29.9M subtitle pairs<br/>(OpenSubtitles)"] --> B["Filter and sample<br/>5,000 lines"]
+    B --> C["Cheap LLM translates<br/>EN to HE (20B)"]
+    C --> D["Layered labels:<br/>similarity + LLM judge (120B)<br/>+ human check"]
+    D --> E["Fine-tune a small<br/>cross-encoder"]
+    E --> F["Detector:<br/>EN + HE in,<br/>correct / error out"]
+```
 
-**Optional extension.** A small generative model fine-tuned to fix the flagged lines.
+A large model labels the data once, with the human subtitle in front of it. A small model learns from these labels and works without the human subtitle. This is knowledge distillation.
 
-### Change from the proposal
-The proposal injected errors on purpose with an LLM. After the instructor's feedback (Nov 11, 2026), the errors now come from
-**real translations by a cheap LLM**, compared against the human translations in OpenSubtitles. The errors are real errors that a cheap model actually makes.
+## Real examples from the test set
 
-## Input / Output examples
-
-| English | Hebrew translation | Label | Error type (analysis only) |
+| English | Cheap LLM translation | What it says | Label |
 |---|---|---|---|
-| I'm not going anywhere | אני לא הולך לשום מקום | correct | |
-| You can't miss it | אסור לך לפספס את זה | error | meaning |
-| Break a leg | תשבור רגל | error | literal idiom |
-| Sorry, I didn't mean it, I swear | סליחה | error | omission |
-| Would you mind closing the door? | סגור את הדלת | error | wrong tone |
+| He and madeline are getting a divorce. | הוא ומדליין מתחתנים. | He and Madeline are getting married | error |
+| Some girl you dated in high school, okay? | אישה מסוימת שפגשת במבוגרים, בסדר? | "high school" became "among adults" | error |
+| We became homeless. | הפכנו לנתקנים. | an invented Hebrew word | error |
+| How much time does she have? | כמה זמן יש לה? | same meaning | correct |
 
-These examples illustrate the error types. Real examples from the dataset will replace them in the interim report.
+## What I learned
 
-## Visual abstract
+- **A simple baseline is hard to beat.** The first detector (XLM-R) only tied with a similarity threshold. The gain came from combining the two, because they catch different errors.
+- **Check for shortcuts.** A detector that sees only the Hebrew side still reaches F1 0.64 on the test set. Much of the signal is broken Hebrew and not a change of meaning.
+- **LLM labels are noisy.** The judge saw 107 identical translations twice and changed its mind on 7.
+- **Some ideas failed, and they are reported here:** a larger encoder collapsed to one class, and giving the translator the previous lines of the scene did not reduce errors.
 
-```
-OpenSubtitles EN–HE pairs ──► alignment filter ──► cheap LLM translates EN → HE
-                                                        │
-                       compare LLM translation with the human translation
-                (semantic similarity + LLM judge + manual check on a sample)
-                                                        │
-                                        labeled dataset: correct / error
-                                                        │
-        ┌───────────────────────────────┬───────────────┴──────────────┐
-        ▼                               ▼                              ▼
-  prompted LLMs (baselines)    fine-tuned cross-encoder        (optional) small model
-                               EN [SEP] HE → correct/error     that fixes the error
-        └──────────► evaluation: held-out split + hand-labeled real test set
-```
+## Motivation
 
-## Datasets
+Israelis watch most of their foreign TV with Hebrew subtitles, so the subtitles carry the meaning.
+The most famous mistake: in the series *Rude Awakening*, the line "I had to chase Christian Slater down the street" was subtitled as "לרדוף אחרי מניח רעפים שהוא נוצרי" (chasing a Christian roof-tiler). The actor's name was translated word by word.
 
-- **Source pairs:** English–Hebrew aligned subtitle lines from OpenSubtitles (OPUS). Focus on comedies and sitcoms, where idioms and humor are common.
-- **Cheap LLM translations:** each English line is translated by a free, generic LLM: `openai/gpt-oss-20b` on Groq, temperature 0.2, `reasoning_effort="low"`. Model, prompt, temperature, output and token count are saved for every line.
-- **Real test set:** 150 lines from 150 unseen titles, labeled by one human annotator with LLM assistance ([`data/samples/hand_test_150_labels.csv`](data/samples/hand_test_150_labels.csv)). Used only for the final test, never for training or tuning.
+A dedicated, high-quality translation model for every language pair is expensive. A cheap general LLM is practical, but it makes mistakes: 23% of the lines in the pilot had a real error. A cheap translator with a small detector on top is a cheaper alternative.
 
-Splits are done by movie/show, so the same title never appears in both train and test.
+## Full results
 
-## Labeling
-
-"Different from the human translation" does not always mean "wrong". It can be a valid paraphrase, a human subtitle that was shortened to fit the screen,
-a misaligned line, or an error in the human subtitle itself. Labels are therefore built in layers:
-
-1. **Alignment filter:** drop pairs where the English line and the human Hebrew line are not semantically close (multilingual sentence embeddings), or where the length ratio is extreme.
-2. **Automatic score:** semantic similarity between the LLM translation and the human translation. Very high = `correct`, very low = candidate `error`, the middle is uncertain.
-3. **LLM judge** on candidates and uncertain pairs: do the two Hebrew lines mean the same thing? The judge returns a label, not a numeric score.
-4. **Manual check** of a random sample, with Cohen's kappa between the automatic label and the manual label.
-
-All prompts, model names, temperatures and raw outputs are saved, so every sample can be traced and reproduced.
-
-## Models and pipelines
-
-| Method | Kind | Role |
-|---|---|---|
-| Multilingual sentence-embedding similarity (EN vs. HE) + threshold | Off-the-shelf | simple baseline |
-| LLM zero-shot | Off-the-shelf | baseline |
-| LLM + system prompt with an error guide | Off-the-shelf | prompted |
-| LLM few-shot with solved examples | Off-the-shelf | prompted |
-| Frozen embeddings + logistic regression | Composition | trained head |
-| Multilingual cross-encoder (e.g. XLM-R), input `EN [SEP] HE` | Fine-tuned | **main detector** |
-| Hebrew encoder (e.g. DictaBERT / AlephBERT) | Fine-tuned | comparison |
-| Small LLM + LoRA | Fine-tuned | comparison (if time allows) |
-
-Specific checkpoints will be fixed in the interim report.
-
-## Training process and parameters
-
-- Data: 4,823 labeled lines (3,172 correct, 1,651 error). The split was frozen when 4,751 were labeled: 3,332 train, 714 validation, 705 test, no shared titles.
-- Input `EN [SEP] HE`, max length 128, cross-entropy with class weights, AdamW, learning rate 2e-5, batch 32, up to 6 epochs. The best epoch is chosen by validation AUC (patience 3).
-- Thresholds and the score combination (logistic regression) are fit on validation only.
-- Three seeds (42, 43, 44) for the main models, one seed for the ablations. Code: [`src/05_train_detector.py`](src/05_train_detector.py), [`src/08_final_eval.py`](src/08_final_eval.py).
-
-## Metrics
-
-- **Detection:** precision, recall, F1 and AUC for the `error` class (accuracy alone is misleading when classes are imbalanced)
-- **Per error type:** recall per type, to see which errors are hardest
-- **Real test set:** the same metrics on the hand-labeled set
-- **Label quality:** Cohen's kappa between automatic and manual labels on a sample
-- **Cost:** inference time and cost of the detector vs. a large LLM judge
-
-## Results
-
-### Detectors (Dec 23, 2026)
-
-F1 is for the `error` class. "Test" is 705 lines with judge labels. "150 lines" is the final test set, labeled by one human annotator with LLM assistance. Full table: [`results/final_eval.csv`](results/final_eval.csv).
+F1 is for the `error` class. "Test" is 705 lines labeled by the LLM judge. "150 lines" is the final test set, labeled by one human annotator with LLM assistance. Full table: [`results/final_eval.csv`](results/final_eval.csv).
 
 | Method | Test F1 | Test AUC | 150 lines F1 | 150 lines AUC |
 |---|---|---|---|---|
@@ -134,14 +74,10 @@ F1 is for the `error` class. "Test" is 705 lines with judge labels. "150 lines" 
 
 \* The test labels come from the same 120B model.
 
-![F1 on the 150-line test set](visuals/final_hand_f1.png)
-
-- **Ranking improves, F1 is not proven.** XLM-R + LaBSE beats the similarity baseline in AUC on both sets (95% bootstrap intervals of the difference: 0.015 to 0.060 and 0.030 to 0.133). The F1 difference is within noise on both.
-- XLM-R alone only ties with the baseline. Encoders that start from LaBSE, which was trained on translation pairs, do better than XLM-R base on validation and test with all three seeds. On the 150 lines the seeds overlap.
-- The 0.75 of the last combination on the 150 lines was not the choice of the validation AUC, so it is not our headline number.
-- The Hebrew side alone already gives AUC 0.76. Many errors are visible without the source (invented words, broken Hebrew), and this is also a shortcut the detector can use.
-- XLM-R large collapsed to the majority class with the one configuration we tried (lr 1e-5, batch 16). This says nothing about larger models in general.
-- More training lines still help a little: AUC 0.76, 0.79, 0.80 with 25%, 50% and 100% of the lines (one seed, and seeds differ by up to 0.05).
+- The final method was chosen by validation AUC. The last combination got 0.75 on the 150 lines, but it was not the choice of the validation set, so it is not the headline number.
+- Encoders that start from LaBSE, which was trained on translation pairs, do better than XLM-R base on validation and test with all three seeds. On the 150 lines the seeds overlap.
+- XLM-R large failed with the one configuration I tried (lr 1e-5, batch 16). This says nothing about larger models in general.
+- More training lines help a little: AUC 0.76, 0.79, 0.80 with 25%, 50% and 100% of the lines (one seed, and seeds differ by up to 0.05).
 
 ![Learning curve](visuals/learning_curve.png)
 
@@ -154,11 +90,37 @@ F1 is for the `error` class. "Test" is 705 lines with judge labels. "150 lines" 
 
 Not in this test. 198 pilot lines were translated twice by the same model, with and without the 3 previous lines. Judge errors: 65 without context, 71 with it (8 fixed, 14 new, exact McNemar p = 0.29), and context costs 57% more tokens. The sample is small, so a small effect in either direction is still possible.
 
+## Data
+
+- **Source pairs:** English-Hebrew subtitle lines from OpenSubtitles v2018 (OPUS), all genres.
+- **Translations:** `openai/gpt-oss-20b` on Groq, temperature 0.2. Model, prompt, temperature, output and token count are saved for every line.
+- **Final test set:** 150 lines from 150 unseen titles ([`data/samples/hand_test_150_labels.csv`](data/samples/hand_test_150_labels.csv)). Used only for the final test, never for training or tuning.
+- Splits are by movie or show, so a title never appears in both train and test.
+
+### Labeling
+
+"Different from the human translation" does not always mean "wrong". It can be a valid paraphrase, a human subtitle that was shortened to fit the screen,
+a misaligned line, or an error in the human subtitle itself. Labels are therefore built in layers:
+
+1. **Alignment filter:** drop pairs where the English line and the human Hebrew line do not match (LaBSE similarity below 0.5, or an extreme length ratio). About 3% of the lines.
+2. **Automatic `correct`:** the LLM translation is almost the same as the human one (LaBSE similarity of 0.95 or more). The threshold was 0.85 at first, but then 22 of 50 known pilot errors skipped the judge. With 0.95 only 3 do.
+3. **LLM judge** (`openai/gpt-oss-120b`) on everything else. It sees the English line, the translation and the human subtitle, and returns a label and an error type.
+4. **Human check** of 103 pilot lines, compared to the judge with Cohen's kappa (0.62).
+
+All prompts, model names, temperatures and raw outputs are saved, so every sample can be traced and reproduced.
+
+## Training
+
+- Data: 4,823 labeled lines (3,172 correct, 1,651 error). The split was frozen when 4,751 were labeled: 3,332 train, 714 validation, 705 test, no shared titles.
+- Input `EN [SEP] HE`, max length 128, cross-entropy with class weights, AdamW, learning rate 2e-5, batch 32, up to 6 epochs. The best epoch is chosen by validation AUC (patience 3).
+- Thresholds and the score combination (logistic regression) are fit on validation only.
+- Three seeds (42, 43, 44) for the main models, one seed for the ablations. Code: [`src/05_train_detector.py`](src/05_train_detector.py), [`src/08_final_eval.py`](src/08_final_eval.py).
+
 ### Pilot (200 lines, Dec 2026)
 
 Data: OpenSubtitles v2018 EN–HE from OPUS (29.9M pairs). After filtering (3–25 English words, length ratio 0.4–2.0, no Latin letters on the Hebrew side, no credits/song markers, dedup) and sampling 0.5% of the corpus, the pool has 108,459 pairs from 35,685 titles. The pilot takes 200 pairs, one per title. Sample: [`data/samples/pilot_200_translated.csv`](data/samples/pilot_200_translated.csv). Code: [`src/01_data_pilot.py`](src/01_data_pilot.py).
 
-First manual check (one annotator, to be verified):
+First manual check:
 
 | | Lines | % |
 |---|---|---|
@@ -203,20 +165,27 @@ The detector sees one line at a time, so it cannot catch errors that depend on t
 3 more are borderline. This is too few to measure a context-aware detector on a 150-line test set, so the detector stays single-line.
 Stage 7 checks the other side: whether the previous lines help the *translator* avoid these errors.
 
+- The 150-line test set is small, so F1 intervals are about ±0.09.
+- The training labels come from an LLM judge that agrees with the human labels at kappa 0.61.
+- An off-the-shelf quality model (CometKiwi) was measured only on an earlier 499-line split: F1 0.63, against 0.64 for the similarity baseline there. It still has to be rerun on the final split.
+- Speed and cost of the detector are not measured yet.
+
 ## Repository structure
 
 ```
-slides/    proposal (v1, v2), interim and final presentations (PDF/PPTX)
-src/       Python code (data, models, training, evaluation)
-notebooks/ numbered notebooks (EDA, baseline, experiments)
-configs/   experiment configs
-data/      datasets (JSON/CSV)
-results/   experiment results (CSV/JSON)
-visuals/   figures and visual abstract
-tests/     unit tests for src/lis_utils.py
-docs/      project notes, decisions and progress log (related work: docs/RELATED_WORK.md)
+src/       Python code, one file per stage
+notebooks/ the same stages as Colab notebooks
+data/      small samples (full data is built by stages 1-3)
+results/   result tables (CSV/JSON)
+visuals/   figures
+tests/     unit tests
+slides/    proposal and interim presentation (PDF/PPTX)
+docs/      decisions, progress log, related work
 ```
 
-## Team
+## About
 
-Roee Amsalem
+Course project in **Large Language Models and Their Applications**, Bar-Ilan University, 2026-27.
+Status: training and evaluation are done, error analysis and the final presentation are next ([progress log](docs/PROGRESS.md)).
+
+Author: Roee Amsalem
