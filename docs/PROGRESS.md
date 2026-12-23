@@ -31,7 +31,7 @@
 - Labels: 4,751 lines (3,131 correct, 1,620 error), 72 left for the judge.
 - First detector run (XLM-R base, seed 42), 705 test lines, judge labels: F1 0.685, MCC 0.47, AUC 0.79. The LaBSE threshold on the same lines: F1 0.693, MCC 0.48, AUC 0.81. The difference is within noise (95% bootstrap interval for the F1 difference: -0.05 to 0.04).
 - Not run yet: Hebrew-only ablation, DictaBERT, more seeds. The zero-shot and CometKiwi baselines were measured on an earlier split and must be rerun on the frozen one.
-- Final test set: 150 lines, `data/samples/hand_test_150_labels.csv`, column `label_final` (51 errors). Labeled by one human annotator with LLM assistance. An LLM reviewed the labels before seeing the detector predictions; the annotator approved its 13 changes, and the LLM labeled 18 lines the annotator was unsure about. Agreement before the changes: 90%, kappa 0.79 (132 lines). `decided_by` shows the source of every label.
+- Final test set: 150 lines, `data/samples/hand_test_150_labels.csv`, column `label_final` (51 errors). Labeled by one human annotator with LLM assistance. An LLM reviewed the labels before seeing the detector predictions; the annotator approved its 13 changes, and also approved the LLM labels for 18 lines he was unsure about. Agreement before the changes: 90%, kappa 0.79 (132 lines). `decided_by` shows the source of every label.
 - Detector on the 150 lines (seed 42): F1 0.62 (95% interval 0.51 to 0.71), precision 0.50, recall 0.80, AUC 0.79.
 
 ## Next (interim report, Dec 16)
