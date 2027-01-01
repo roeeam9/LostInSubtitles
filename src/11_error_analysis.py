@@ -2,7 +2,7 @@
 
 Runs locally from results/detector_lines.csv: python src/11_error_analysis.py
 To rebuild that file, pass a folder with split_{val,test}.csv (data/processed) and
-final_scores_{val,test,hand}.csv (results) from Google Drive: --source DIR
+final_scores_{val,test,hand}.csv (results) and llm_baselines.jsonl from Google Drive: --source DIR
 """
 import argparse
 import json
@@ -31,19 +31,26 @@ def build_lines(source):
     hand = pd.read_csv(f'{ROOT}/data/samples/hand_test_150_labels.csv')
     causes = pd.read_csv(f'{ROOT}/data/samples/hand_test_error_causes.csv')
     hand = hand.merge(causes[['pair_id', 'cause']], on='pair_id', how='left')
+    answers = pd.DataFrame(U.read_jsonl(f'{source}/llm_baselines.jsonl'))
+    answers = answers.drop_duplicates(['job', 'id'], keep='last')
     parts = []
     for name in ['val', 'test', 'hand']:
         d = hand if name == 'hand' else pd.read_csv(f'{source}/split_{name}.csv')
         s = pd.read_csv(f'{source}/final_scores_{name}.csv')
         assert (d.pair_id.values == s.pair_id.values).all()
         kind = d.cause if name == 'hand' else d.judge_type
+        llm = {}
+        for size in ['20B', '120B']:   # zero-shot answers, where we have them
+            a = answers[answers.job == f'zero-shot {size}, {name}'].set_index('id').label
+            llm[f'llm_{size}'] = (d.pair_id.map(a).map({'error': 1, 'correct': 0})
+                                  .astype('Int64'))
         parts.append(pd.DataFrame({
             'split': name, 'pair_id': d.pair_id, 'y': s.y, 'type': kind.where(s.y == 1),
             'awkward': d.label_final.eq('minor') if name == 'hand' else None,
             'words': d.en.str.split().str.len(), 'name': d.en.str.contains(NAME).astype(int),
             'xlmr': s['XLM-R base, mean of seeds'].round(5),
             'labse': s['LaBSE + threshold'].round(5),
-            'score': s[FINAL].round(5), 'pred': s[f'{FINAL} (pred)']}))
+            'score': s[FINAL].round(5), 'pred': s[f'{FINAL} (pred)'], **llm}))
     pd.concat(parts).to_csv(LINES, index=False)
 
 
@@ -69,6 +76,25 @@ def analyze(d):
     out['error_rate'] = {'short': rate(d[d.words < LONG].y), 'long': rate(d[d.words >= LONG].y)}
     out['auc'] = {k: round(roc_auc_score(g.y, g.score), 3) for k, g in
                   [('short', d[d.words < LONG]), ('long', d[d.words >= LONG])]}
+    return out
+
+
+def second_check(d, column):
+    """Ask a large model only about the lines that the detector flagged."""
+    llm, risky = d[column].astype(int).values, ((d.words >= LONG) | (d.name_ == 1)).values
+    flagged = d.pred.values == 1
+    systems = {'detector alone': (d.pred.values, 0),
+               'LLM on every line': (llm, len(d)),
+               'LLM on flagged lines': (flagged & (llm == 1), int(flagged.sum())),
+               'LLM on flagged long or name lines': (
+                   np.where(flagged & risky, llm, d.pred.values), int((flagged & risky).sum()))}
+    out = {}
+    for name, (pred, calls) in systems.items():
+        pred = pred.astype(int)
+        m = U.binary_metrics(d.y, pred)
+        out[name] = {**{k: m[k] for k in ['f1', 'precision', 'recall', 'mcc']},
+                     'llm_lines': calls, 'flagged': int(pred.sum()),
+                     'f1_diff_ci_vs_detector': U.bootstrap_f1_diff(d.y, pred, d.pred)}
     return out
 
 
@@ -118,6 +144,10 @@ if __name__ == '__main__':
     report['hand']['false_alarms'].update({'awkward': rate(ok[awkward].pred),
                                            'fully correct': rate(ok[~awkward].pred)})
     report['length_fix'] = length_fix(splits)
+    report['second_check'] = {
+        '20B, test': second_check(splits['test'], 'llm_20B'),
+        '20B, hand': second_check(splits['hand'], 'llm_20B'),
+        '120B, hand': second_check(splits['hand'], 'llm_120B')}
     with open(f'{ROOT}/results/error_analysis.json', 'w') as f:
         json.dump(report, f, indent=2)
     print(json.dumps(report, indent=1))

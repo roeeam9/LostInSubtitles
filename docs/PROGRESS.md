@@ -47,6 +47,7 @@
 - Error analysis of the final detector (`src/11_error_analysis.py`, `results/error_analysis.json`). It misses 4 of 51 errors on the 150 lines, and flags 40 of 99 acceptable lines, 16 of them awkward translations.
 - False alarms are higher on long lines (60% vs. 22%) and on lines with names (56% vs. 27%), 705 test lines.
 - Failed fix: line length and a name flag in the score combination. No gain in cross-validated AUC on validation, so the detector stays as it was.
+- Second check of flagged lines by an LLM: higher precision, lower recall, no F1 gain.
 
 ## Next
 - [ ] CometKiwi on the frozen split and on the 150 lines (measured only on an earlier split).

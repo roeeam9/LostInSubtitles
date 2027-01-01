@@ -372,5 +372,157 @@
       "test_f1": 0.7225,
       "test_false_alarms_long": 0.653
     }
+  },
+  "second_check": {
+    "20B, test": {
+      "detector alone": {
+        "f1": 0.7104,
+        "precision": 0.6201,
+        "recall": 0.8315,
+        "mcc": 0.5055,
+        "llm_lines": 0,
+        "flagged": 358,
+        "f1_diff_ci_vs_detector": [
+          0.0,
+          0.0
+        ]
+      },
+      "LLM on every line": {
+        "f1": 0.6157,
+        "precision": 0.7382,
+        "recall": 0.5281,
+        "mcc": 0.4518,
+        "llm_lines": 705,
+        "flagged": 191,
+        "f1_diff_ci_vs_detector": [
+          -0.15,
+          -0.037
+        ]
+      },
+      "LLM on flagged lines": {
+        "f1": 0.6143,
+        "precision": 0.8431,
+        "recall": 0.4831,
+        "mcc": 0.5041,
+        "llm_lines": 358,
+        "flagged": 153,
+        "f1_diff_ci_vs_detector": [
+          -0.152,
+          -0.042
+        ]
+      },
+      "LLM on flagged long or name lines": {
+        "f1": 0.6576,
+        "precision": 0.68,
+        "recall": 0.6367,
+        "mcc": 0.4604,
+        "llm_lines": 197,
+        "flagged": 250,
+        "f1_diff_ci_vs_detector": [
+          -0.09,
+          -0.015
+        ]
+      }
+    },
+    "20B, hand": {
+      "detector alone": {
+        "f1": 0.6812,
+        "precision": 0.5402,
+        "recall": 0.9216,
+        "mcc": 0.4967,
+        "llm_lines": 0,
+        "flagged": 87,
+        "f1_diff_ci_vs_detector": [
+          0.0,
+          0.0
+        ]
+      },
+      "LLM on every line": {
+        "f1": 0.6263,
+        "precision": 0.6458,
+        "recall": 0.6078,
+        "mcc": 0.4429,
+        "llm_lines": 150,
+        "flagged": 48,
+        "f1_diff_ci_vs_detector": [
+          -0.172,
+          0.054
+        ]
+      },
+      "LLM on flagged lines": {
+        "f1": 0.6889,
+        "precision": 0.7949,
+        "recall": 0.6078,
+        "mcc": 0.5692,
+        "llm_lines": 87,
+        "flagged": 39,
+        "f1_diff_ci_vs_detector": [
+          -0.112,
+          0.115
+        ]
+      },
+      "LLM on flagged long or name lines": {
+        "f1": 0.6842,
+        "precision": 0.619,
+        "recall": 0.7647,
+        "mcc": 0.5013,
+        "llm_lines": 45,
+        "flagged": 63,
+        "f1_diff_ci_vs_detector": [
+          -0.077,
+          0.078
+        ]
+      }
+    },
+    "120B, hand": {
+      "detector alone": {
+        "f1": 0.6812,
+        "precision": 0.5402,
+        "recall": 0.9216,
+        "mcc": 0.4967,
+        "llm_lines": 0,
+        "flagged": 87,
+        "f1_diff_ci_vs_detector": [
+          0.0,
+          0.0
+        ]
+      },
+      "LLM on every line": {
+        "f1": 0.6607,
+        "precision": 0.6066,
+        "recall": 0.7255,
+        "mcc": 0.4659,
+        "llm_lines": 150,
+        "flagged": 61,
+        "f1_diff_ci_vs_detector": [
+          -0.117,
+          0.07
+        ]
+      },
+      "LLM on flagged lines": {
+        "f1": 0.6923,
+        "precision": 0.6792,
+        "recall": 0.7059,
+        "mcc": 0.5294,
+        "llm_lines": 87,
+        "flagged": 53,
+        "f1_diff_ci_vs_detector": [
+          -0.084,
+          0.102
+        ]
+      },
+      "LLM on flagged long or name lines": {
+        "f1": 0.6667,
+        "precision": 0.5797,
+        "recall": 0.7843,
+        "mcc": 0.467,
+        "llm_lines": 45,
+        "flagged": 69,
+        "f1_diff_ci_vs_detector": [
+          -0.08,
+          0.047
+        ]
+      }
+    }
   }
 }
