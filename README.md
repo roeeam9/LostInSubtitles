@@ -7,6 +7,8 @@ The sentence is fluent, so a viewer will not notice. This project trains a small
 
 `Python` `PyTorch` `Hugging Face Transformers` `scikit-learn` `LLM-as-a-judge` `knowledge distillation`
 
+![Visual abstract](visuals/visual_abstract.png)
+
 ## Key results
 
 - **Built a labeled dataset of 4,823 lines** (1,651 errors) with real mistakes of a cheap LLM, starting from 29.9M subtitle pairs. The labels come from an LLM judge and were checked against human labels.
@@ -58,6 +60,14 @@ Israelis watch most of their foreign TV with Hebrew subtitles, so the subtitles 
 The most famous mistake: in the series *Rude Awakening*, the line "I had to chase Christian Slater down the street" was subtitled as "לרדוף אחרי מניח רעפים שהוא נוצרי" (chasing a Christian roof-tiler). The actor's name was translated word by word.
 
 A dedicated, high-quality translation model for every language pair is expensive. A cheap general LLM is practical, but it makes mistakes: 23% of the lines in the pilot had a real error. A cheap translator with a small detector on top is a cheaper alternative.
+
+## Problem statement
+
+- **Task:** binary classification of one subtitle line.
+- **Input:** the English line and its Hebrew translation by a cheap LLM. No human translation and no scene context.
+- **Output:** `correct` or `error`, and a suspicion score from 0 to 1.
+- **Error:** a viewer would understand something wrong. Awkward but clear wording is `correct`.
+- **Who it is for:** a subtitle editor, or a pipeline that sends only the suspicious lines to a larger model.
 
 ## Full results
 
@@ -124,6 +134,7 @@ Not in this test. 198 pilot lines were translated twice by the same model, with 
 ## Data
 
 - **Source pairs:** English-Hebrew subtitle lines from OpenSubtitles v2018 (OPUS), all genres.
+- **License:** the subtitles come from [opensubtitles.org](http://www.opensubtitles.org/) through [OPUS](https://opus.nlpl.eu/), see their terms of use. Only small samples are stored here. The full data is rebuilt with stages 1 to 3.
 - **Translations:** `openai/gpt-oss-20b` on Groq, temperature 0.2. Model, prompt, temperature, output and token count are saved for every line.
 - **Final test set:** 150 lines from 150 unseen titles ([`data/samples/hand_test_150_labels.csv`](data/samples/hand_test_150_labels.csv)). Used only for the final test, never for training or tuning.
 - Splits are by movie or show, so a title never appears in both train and test.
@@ -145,6 +156,7 @@ All prompts, model names, temperatures and raw outputs are saved, so every sampl
 - Data: 4,823 labeled lines (3,172 correct, 1,651 error). The split was frozen when 4,751 were labeled: 3,332 train, 714 validation, 705 test, no shared titles.
 - Input `EN [SEP] HE`, max length 128, cross-entropy with class weights, AdamW, learning rate 2e-5, batch 32, up to 6 epochs. The best epoch is chosen by validation AUC (patience 3).
 - Thresholds and the score combination (logistic regression) are fit on validation only.
+- Hardware: one T4 GPU on Google Colab. All settings: [`configs/detector.json`](configs/detector.json).
 - Three seeds (42, 43, 44) for the main models, one seed for the ablations. Code: [`src/05_train_detector.py`](src/05_train_detector.py), [`src/08_final_eval.py`](src/08_final_eval.py).
 
 ### Pilot (200 lines, Dec 2026)
@@ -187,7 +199,16 @@ All stages run in Google Colab (GPU runtime for stages 03 and 05). Data lives in
 | 12. Speed of the detector and CometKiwi on the 150 lines (no Google Drive needed) | `src/12_gpu_test_150.py` | `detector_speed.json`, `cometkiwi_150.json` |
 | Figures (runs locally, from `results/`) | `src/make_figures.py` | `visuals/` |
 
-Unit tests for the shared helpers: `python -m pytest tests`. The Groq key goes in a Colab secret named `GROQ_API_KEY` (see `.env.example`).
+To check the reported analysis without a GPU or API keys:
+
+```bash
+conda env create -f environment.yml && conda activate lostinsubtitles
+python src/11_error_analysis.py   # writes results/error_analysis.json
+python src/make_figures.py        # writes the figures in visuals/
+python -m pytest tests
+```
+
+ The Groq key goes in a Colab secret named `GROQ_API_KEY` (see `.env.example`).
 
 Hand labels are made with a small labeling page (one line at a time, keyboard shortcuts, CSV export).
 
@@ -207,6 +228,7 @@ Stage 7 checks the other side: whether the previous lines help the *translator* 
 ```
 src/       Python code, one file per stage
 notebooks/ the same stages as Colab notebooks
+configs/   settings of the reported runs
 data/      small samples (full data is built by stages 1-3)
 results/   result tables (CSV/JSON)
 visuals/   figures
@@ -220,4 +242,6 @@ docs/      decisions, progress log, related work
 Course project in **Large Language Models and Their Applications**, Bar-Ilan University, 2026-27.
 Status: training, evaluation and error analysis are done, the final presentation is next ([progress log](docs/PROGRESS.md)).
 
-Author: Roee Amsalem
+**Author and contribution:** Roee Amsalem, solo project (idea, data, labeling, training, evaluation, slides).
+
+Related work, with six papers and how each one shaped the project: [`docs/RELATED_WORK.md`](docs/RELATED_WORK.md).

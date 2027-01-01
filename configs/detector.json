@@ -1,0 +1,15 @@
+{
+  "note": "Settings of the reported runs. They are the constants in src/05_train_detector.py and src/08_final_eval.py.",
+  "encoder": "xlm-roberta-base",
+  "input": "EN [SEP] HE",
+  "max_length": 128,
+  "learning_rate": 2e-5,
+  "batch_size": 32,
+  "max_epochs": 6,
+  "early_stopping_patience": 3,
+  "selection_metric": "validation AUC",
+  "weight_decay": 0.01,
+  "loss": "cross-entropy with inverse-frequency class weights",
+  "seeds": [42, 43, 44],
+  "combination": "logistic regression on the mean XLM-R score and the LaBSE similarity, fit on validation"
+}

@@ -116,7 +116,37 @@ def error_analysis_figure(report):
     fig.savefig(f'{ROOT}/visuals/error_analysis.png', dpi=180, bbox_inches='tight')
 
 
+def visual_abstract():
+    """One picture of the whole project."""
+    boxes = [('Cheap LLM translates', 'GPT-OSS 20B', '"...getting a divorce."',
+              'הוא ומדליין מתחתנים.', '(they are getting married)'),
+             ('Large LLM labels, once', 'GPT-OSS 120B + human check', '4,823 lines',
+              '34% errors', '(training data)'),
+             ('Small detector learns', 'XLM-R + LaBSE similarity', 'input: EN + HE',
+              'no human subtitle', '12 ms per line'),
+             ('It flags suspicious lines', '150 unseen lines', '47 of 51 errors caught',
+              '87 lines flagged', 'AUC 0.86')]
+    fig, ax = plt.subplots(figsize=(13, 3.4))
+    for i, (title, sub, *lines) in enumerate(boxes):
+        x, last = i * 3.3, i == len(boxes) - 1
+        ax.add_patch(plt.Rectangle((x, 0), 2.9, 2.6, fc=BLUE if last else '#f4f4f2',
+                                   ec=BLUE if last else GRID, lw=1.5))
+        ink, soft = ('white', 'white') if last else (INK, MUTED)
+        ax.text(x + 1.45, 2.25, title, ha='center', color=ink, fontsize=11.5, weight='bold')
+        ax.text(x + 1.45, 1.9, sub, ha='center', color=soft, fontsize=9.5)
+        for k, line in enumerate(lines):
+            ax.text(x + 1.45, 1.3 - 0.42 * k, line, ha='center', color=ink, fontsize=11)
+        if not last:
+            ax.annotate('', (x + 3.25, 1.3), (x + 2.95, 1.3),
+                        arrowprops={'arrowstyle': '->', 'color': INK, 'lw': 1.8})
+    ax.set_xlim(-0.1, 12.95)
+    ax.set_ylim(-0.1, 2.7)
+    ax.axis('off')
+    fig.savefig(f'{ROOT}/visuals/visual_abstract.png', dpi=170, bbox_inches='tight')
+
+
 if __name__ == '__main__':
+    visual_abstract()
     results = pd.read_csv(f'{ROOT}/results/final_eval.csv').set_index('method')
     with open(f'{ROOT}/results/llm_baselines.json') as f:
         hand_test_figure(results, json.load(f))
