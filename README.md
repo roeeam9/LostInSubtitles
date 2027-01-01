@@ -245,6 +245,10 @@ slides/    proposal and interim presentation (PDF/PPTX)
 docs/      decisions, progress log, related work
 ```
 
+## License
+
+The code is under the [MIT License](LICENSE). The subtitle lines in `data/samples/` come from OpenSubtitles and are not covered by it.
+
 ## About
 
 Course project in **Large Language Models and Their Applications**, Bar-Ilan University, 2026-27.
