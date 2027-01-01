@@ -12,6 +12,8 @@ The sentence is fluent, so a viewer will not notice. This project trains a small
 - **Built a labeled dataset of 4,823 lines** (1,651 errors) with real mistakes of a cheap LLM, starting from 29.9M subtitle pairs. The labels come from an LLM judge and were checked against human labels.
 - **The final detector** (fine-tuned XLM-R + a LaBSE similarity score) **caught 47 of 51 errors** on a separate 150-line test set, while flagging 87 lines (precision 0.54, recall 0.92).
 - **It ranks errors better than the similarity baseline:** AUC 0.86 vs. 0.78 (95% interval of the difference: 0.03 to 0.13). The F1 gain, 0.68 vs. 0.65, is within noise.
+- **It ranks better than CometKiwi, an off-the-shelf quality model:** AUC 0.86 vs. 0.77 on the same 150 lines (95% interval of the difference: 0.01 to 0.17).
+- **Fast:** 12 ms per line on a free T4 GPU, and no LLM calls.
 - **Similar F1 to a 120B-parameter LLM** that gets the same input (0.68 vs. 0.66, also within noise).
 
 ![F1 on the 150-line test set](visuals/final_hand_f1.png)
@@ -71,6 +73,7 @@ F1 is for the `error` class. "Test" is 705 lines labeled by the LLM judge. "150 
 | Fine-tuned LaBSE, 3 seeds averaged | 0.72 | 0.85 | 0.69 | 0.84 |
 | **XLM-R base + LaBSE similarity** (best validation AUC) | 0.71 | 0.85 | 0.68 | 0.86 |
 | Fine-tuned LaBSE + XLM-R | 0.71 | 0.84 | 0.75 | 0.86 |
+| CometKiwi, off-the-shelf quality estimation | | | | 0.77 |
 | GPT-OSS 20B, zero-shot | 0.62 | | 0.63 | |
 | GPT-OSS 120B, zero-shot | not fair* | | 0.66 | |
 | GPT-OSS 120B that sees the human subtitle (our labeling judge) | | | 0.75 | |
@@ -97,6 +100,17 @@ What it misses and where it raises false alarms (code: [`src/11_error_analysis.p
 - **A second check by a large model is a trade, not a gain.** I kept only the flagged lines that an LLM (zero-shot, same input) also calls an error. On the test set with the 20B model, precision goes from 0.62 to 0.84 but recall drops from 0.83 to 0.48, so F1 falls (0.71 to 0.61). Checking only the long or name lines also lowers F1 (0.66). On the 150 lines with the 120B model F1 stays the same (0.69 vs. 0.68), with precision 0.68 and recall 0.71. That is about the score of asking the 120B model about every line (0.66), with 87 lines sent to it in place of 150.
 
 The causes of the 51 errors ([`hand_test_error_causes.csv`](data/samples/hand_test_error_causes.csv)) were assigned by an LLM: wrong word 24, idiom or fixed phrase 11, broken word 9, grammar 4, sentence meaning 2, name 1.
+
+### Cost and speed
+
+| Who checks the line | Tokens per line |
+|---|---|
+| GPT-OSS 120B with the human subtitle (labeling judge) | 266 |
+| GPT-OSS 120B, zero-shot | 76 |
+| GPT-OSS 20B, zero-shot | 72 |
+| This detector | 0 |
+
+The final detector (three XLM-R seeds and the LaBSE score) takes 12 ms per line on a T4 GPU and 0.46 s on a Colab CPU, in batches of 50, model loading not included ([`results/detector_speed.json`](results/detector_speed.json)).
 
 ### Label quality
 
@@ -170,6 +184,7 @@ All stages run in Google Colab (GPU runtime for stages 03 and 05). Data lives in
 | 8. Final comparison of all methods on the test set and the 150-line hand test set | `src/08_final_eval.py` | `final_eval.csv` |
 | 9. Large models on the same lines: zero-shot 20B and 120B, and the labeling judge | `src/09_llm_baselines.py` | `llm_baselines.json` |
 | 11. Error analysis of the final detector (runs locally, from `results/`) | `src/11_error_analysis.py` | `error_analysis.json` |
+| 12. Speed of the detector and CometKiwi on the 150 lines (no Google Drive needed) | `src/12_gpu_test_150.py` | `detector_speed.json`, `cometkiwi_150.json` |
 | Figures (runs locally, from `results/`) | `src/make_figures.py` | `visuals/` |
 
 Unit tests for the shared helpers: `python -m pytest tests`. The Groq key goes in a Colab secret named `GROQ_API_KEY` (see `.env.example`).
@@ -185,8 +200,7 @@ Stage 7 checks the other side: whether the previous lines help the *translator* 
 
 - The 150-line test set is small, so F1 intervals are about ±0.09.
 - The training labels come from an LLM judge that agrees with the human labels at kappa 0.61.
-- An off-the-shelf quality model (CometKiwi) was measured only on an earlier 499-line split: F1 0.63, against 0.64 for the similarity baseline there. It still has to be rerun on the final split.
-- Speed and cost of the detector are not measured yet.
+- CometKiwi was scored on the 150 lines without fitting a threshold, so it has an AUC and no F1. On an earlier 499-line split it got F1 0.63, against 0.64 for the similarity baseline there.
 
 ## Repository structure
 

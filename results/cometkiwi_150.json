@@ -1,0 +1,11 @@
+{
+  "lines": 150,
+  "labels": "final test set",
+  "cometkiwi_auc": 0.7706,
+  "detector_auc": 0.862,
+  "auc_diff_ci": [
+    0.014,
+    0.171
+  ],
+  "note": "No threshold was fit, so there is no F1. Model: Unbabel/wmt22-cometkiwi-da"
+}
