@@ -163,6 +163,7 @@ All prompts, model names, temperatures and raw outputs are saved, so every sampl
 
 - Data: 4,823 labeled lines (3,172 correct, 1,651 error). The split was frozen when 4,751 were labeled: 3,332 train, 714 validation, 705 test, no shared titles.
 - Input `EN [SEP] HE`, max length 128, cross-entropy with class weights, AdamW, learning rate 2e-5, batch 32, up to 6 epochs. The best epoch is chosen by validation AUC (patience 3).
+- Learning rate check (one seed, validation AUC only): 1e-5 0.793, **2e-5 0.806**, 3e-5 0.791, 5e-5 0.799. The gaps are small, so 2e-5 was kept. Code: [`src/14_tuning.py`](src/14_tuning.py), numbers: [`results/learning_rate.json`](results/learning_rate.json).
 - Thresholds and the score combination (logistic regression) are fit on validation only.
 - Hardware: one T4 GPU on Google Colab. All settings: [`configs/detector.json`](configs/detector.json).
 - Three seeds (42, 43, 44) for the main models, one seed for the ablations. Code: [`src/05_train_detector.py`](src/05_train_detector.py), [`src/08_final_eval.py`](src/08_final_eval.py).
