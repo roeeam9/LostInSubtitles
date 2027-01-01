@@ -61,6 +61,8 @@ The most famous mistake: in the series *Rude Awakening*, the line "I had to chas
 
 A dedicated, high-quality translation model for every language pair is expensive. A cheap general LLM is practical, but it makes mistakes: 23% of the lines in the pilot had a real error. A cheap translator with a small detector on top is a cheaper alternative.
 
+**What is new here:** binary error labels on Hebrew subtitles with the real mistakes of a cheap LLM. The closest work, [MTQE.en-he](https://arxiv.org/abs/2602.06546) (2026), has quality scores for Google Translate output and no subtitles. **Reused:** OpenSubtitles, XLM-R, LaBSE, DictaBERT, CometKiwi and the GPT-OSS models.
+
 ## Problem statement
 
 - **Task:** binary classification of one subtitle line.
@@ -96,6 +98,12 @@ F1 is for the `error` class. "Test" is 705 lines labeled by the LLM judge. "150 
 - More training lines help a little: AUC 0.76, 0.79, 0.80 with 25%, 50% and 100% of the lines (one seed, and seeds differ by up to 0.05).
 
 ![Learning curve](visuals/learning_curve.png)
+
+### Why the combination helps
+
+The two parts catch different errors. Of the 267 errors in the 705 test lines, both methods find 180, XLM-R alone finds 37, the similarity score alone finds 32, and 18 are found by neither. On the 150 lines: 38, 7, 5 and 1. Each method uses its own validation threshold.
+
+Single runs of the same model differ. AUC on the 150 lines is 0.77 to 0.83 for the three XLM-R seeds and 0.82 to 0.85 for the three LaBSE seeds.
 
 ### Error analysis of the final detector
 
@@ -244,4 +252,4 @@ Status: training, evaluation and error analysis are done, the final presentation
 
 **Author and contribution:** Roee Amsalem, solo project (idea, data, labeling, training, evaluation, slides).
 
-Related work, with six papers and how each one shaped the project: [`docs/RELATED_WORK.md`](docs/RELATED_WORK.md).
+Related work, with nine papers and how each one shaped the project: [`docs/RELATED_WORK.md`](docs/RELATED_WORK.md).

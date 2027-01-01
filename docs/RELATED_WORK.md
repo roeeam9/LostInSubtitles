@@ -1,6 +1,6 @@
 # Related work
 
-Papers reviewed for the interim report. For each one: what it does, and what it changes in this project.
+Papers reviewed for the project. For each one: what it does, and what it changes in this project.
 
 | Paper | Task | Method | Data | Metrics / results | Limits | Relation to this project |
 |---|---|---|---|---|---|---|
@@ -10,11 +10,14 @@ Papers reviewed for the interim report. For each one: what it does, and what it 
 | Kocmi & Federmann, *Large Language Models Are State-of-the-Art Evaluators of Translation Quality* (GEMBA), EAMT 2023 | Translation quality scoring with an LLM, with or without a reference | Zero-shot prompting of GPT models | WMT22 metrics data (EN→DE, EN→RU, ZH→EN) | State of the art at system level vs. MQM labels. Works only with GPT-3.5 and larger | Proprietary models, expensive at scale, high-resource languages only | Supports using an **LLM as a judge** for unclear labels, and the prompted-LLM baselines. Also the cost argument: a big LLM judge per line is what our small detector should replace |
 | Lison, Tiedemann & Kouylekov, *OpenSubtitles2018: Statistical Rescoring of Sentence Alignments in Large, Noisy Parallel Corpora*, LREC 2018 | Building the parallel subtitle corpus | Automatic sentence alignment + a regression model that scores each alignment | 3.7M subtitles, 60 languages | Alignment scores predict alignment quality | Subtitles have more insertions/deletions than other corpora, so alignments are noisy | **Our data source.** Explains the ~10% non-comparable pairs we saw in the pilot. Their alignment quality scores (XCES release) could replace or support our own alignment filter |
 | Chopra et al., *SynCED-EnDe 2025: A Synthetic and Curated EN–DE Dataset for Critical Error Detection*, 2025 | New CED dataset | Synthetic + curated errors, binary label + optional subclass | EN–DE | – | EN–DE only. Partly synthetic errors | Shows the field is still looking for better CED data. The WMT22 organizers warned that artificially created errors make the task too easy, which supports our choice of **real** LLM errors over injected ones |
+| Rosenbaum, Siani & Kernerman, [*MTQE.en-he*](https://arxiv.org/abs/2602.06546), LoResLM 2026 | First public English-Hebrew benchmark for translation quality estimation | ChatGPT prompts, TransQuest, CometKiwi, ensembles and fine-tuning | 959 segments from WMT24++ (news, literary, social, speech), translated by Google Translate. Scores from 0 to 100 by 3 experts | The ensemble of three models is the best (Pearson 0.55, CometKiwi alone 0.48) | Small. One translation system. Scores and not error labels | **The closest work.** Same language pair, but no subtitles, no LLM translator and no binary error labels. Like here, combining models helps |
+| Siani et al., [*Semi-Synthetic Parallel Data for Translation QE*](https://arxiv.org/abs/2603.11743), 2026 | Dataset building for English-Hebrew QE | BERT and XLM-R trained on the data | English sentences written from usage examples, several MT engines, linguist scores, plus controlled gender and number errors | No figures in the abstract | Part of the errors are introduced on purpose | Hebrew QE with synthetic errors. Here all errors are real |
+| Gupta & Nelakanti, [*DeepSubQE*](https://arxiv.org/abs/2004.13828), 2020 (abstract only) | Quality estimation for subtitle translations | Hybrid neural network | Subtitles, with data augmentation and automatic labels | Better than LSTM-only and CNN-only networks | Hebrew is not mentioned in the abstract | Shows that subtitles need their own quality estimation |
 
 ## Takeaways for the project
 
 1. **Architecture:** XLM-R cross-encoder (TransQuest style) is the standard strong choice for binary QE. Our main detector follows it.
 2. **Baselines:** CometKiwi (off-the-shelf QE) and a GEMBA-style prompted LLM are the natural baselines. Plus a similarity threshold.
-3. **Novelty:** no Hebrew, no subtitles, and no real errors of a cheap LLM in the existing CED benchmarks.
+3. **Novelty:** Hebrew quality data exists since 2026 (MTQE.en-he), and so does work on subtitles (DeepSubQE). I did not find a dataset that has all three: binary error labels, Hebrew subtitles, and the real mistakes of a cheap LLM.
 4. **Data:** OpenSubtitles alignments are known to be noisy, so filtering is needed and the alignment quality scores from the XCES release are worth checking.
 5. **Metric:** MCC is the standard for CED. Add it next to F1 / AUC.

@@ -51,7 +51,10 @@
 - CometKiwi on the 150 lines: AUC 0.77, the detector 0.86 (interval of the difference 0.01 to 0.17).
 - Second check of flagged lines by an LLM: higher precision, lower recall, no F1 gain.
 
+- Related work extended to 9 papers. An English-Hebrew quality benchmark was published in February 2026 (MTQE.en-he), so the novelty claim was made more precise.
+
 ## Next
+- [ ] Learning rate check on validation (`src/14_tuning.py`, written, not run).
 - [ ] CometKiwi on the 705 test lines (needs Google Drive).
 - [ ] Annotator check of the LLM-assigned causes (`data/samples/hand_test_error_causes.csv`).
 - [ ] Update the "causes" slide: separate fixes for the detector from fixes for the translator.
