@@ -86,8 +86,40 @@ def learning_curve_figure(table):
     fig.savefig(f'{ROOT}/visuals/learning_curve.png', dpi=180, bbox_inches='tight')
 
 
+def error_analysis_figure(report):
+    """Left: which errors are caught. Right: where the false alarms are. 705 test lines."""
+    test = report['test']
+    names = {'nonword': 'Invented word', 'word': 'Wrong word', 'idiom': 'Literal idiom',
+             'omission': 'Omission', 'name': 'Name', 'grammar': 'Grammar'}
+    caught = [(label, test['caught_by_type'][k]) for k, label in names.items()]
+    alarms = [(k.capitalize(), test['false_alarms'][k]) for k in
+              ['short, no name', 'short', 'no name', 'with name', 'long', 'long, with name']]
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.6))
+    for ax, rows, color, title in [
+            (axes[0], caught, BLUE, 'Errors caught, by type'),
+            (axes[1], alarms, GRAY, 'Correct lines flagged by mistake')]:
+        for i, (label, r) in enumerate(rows[::-1]):
+            ax.plot(r['ci'], [i, i], color=color, lw=2, solid_capstyle='round')
+            ax.plot(r['rate'], i, 'o', ms=9, color=color, mec='white', mew=1.5)
+            ax.text(1.04, i, f"{r['rate']:.0%}", va='center', color=INK)
+        ax.set_yticks(range(len(rows)), [f"{a} ({r['n']})" for a, r in rows[::-1]])
+        ax.set_xlim(0, 1.16)
+        ax.set_xticks([0, 0.25, 0.5, 0.75, 1], ['0%', '25%', '50%', '75%', '100%'])
+        ax.grid(axis='x', color=GRID, lw=0.8)
+        ax.set_axisbelow(True)
+        clean(ax)
+        ax.set_title(title, loc='left', fontsize=11)
+    fig.text(0.5, -0.04, '705 test lines, judge labels. Number of lines in brackets, '
+             'line = 95% interval. Long = 9 or more English words.',
+             ha='center', color=MUTED, fontsize=9)
+    fig.tight_layout(w_pad=3)
+    fig.savefig(f'{ROOT}/visuals/error_analysis.png', dpi=180, bbox_inches='tight')
+
+
 if __name__ == '__main__':
     results = pd.read_csv(f'{ROOT}/results/final_eval.csv').set_index('method')
     with open(f'{ROOT}/results/llm_baselines.json') as f:
         hand_test_figure(results, json.load(f))
     learning_curve_figure(results)
+    with open(f'{ROOT}/results/error_analysis.json') as f:
+        error_analysis_figure(json.load(f))

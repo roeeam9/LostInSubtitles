@@ -43,9 +43,14 @@
 - Checked an earlier guess that translating in batches adds errors: the same 198 pilot lines had 62 judge errors one by one and 65 in batches of 10. No evidence for it. The judge marks 32% of the pilot as errors, the hand labels 23%, so the judge is stricter.
 - Large models on the same 150 lines: zero-shot 20B F1 0.63, zero-shot 120B 0.66, the labeling judge (sees the human subtitle) 0.75.
 
+## 2027-01-01
+- Error analysis of the final detector (`src/11_error_analysis.py`, `results/error_analysis.json`). It misses 4 of 51 errors on the 150 lines, and flags 40 of 99 acceptable lines, 16 of them awkward translations.
+- False alarms are higher on long lines (60% vs. 22%) and on lines with names (56% vs. 27%), 705 test lines.
+- Failed fix: line length and a name flag in the score combination. No gain in cross-validated AUC on validation, so the detector stays as it was.
+
 ## Next
 - [ ] CometKiwi on the frozen split and on the 150 lines (measured only on an earlier split).
-- [ ] Error analysis of the final detector: what it misses, grouped by cause.
+- [ ] Annotator check of the LLM-assigned causes (`data/samples/hand_test_error_causes.csv`).
 - [ ] Speed and cost of the detector vs. the large models (`08_final_eval.py`, cell 4).
 - [ ] Update the "causes" slide: separate fixes for the detector from fixes for the translator.
 - [ ] Final slides (PPTX + PDF).

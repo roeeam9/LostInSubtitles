@@ -46,6 +46,7 @@ The detector gets these four right. An error it misses: "That was the first time
 
 - **A simple baseline is hard to beat.** The first detector (XLM-R) only tied with a similarity threshold. The gain came from combining the two, because they catch different errors.
 - **Check for shortcuts.** A detector that sees only the Hebrew side still reaches F1 0.64 on the test set. Much of the signal is broken Hebrew and not a change of meaning.
+- **Look at the false alarms, not only at the score.** They are much more common on long lines and on lines with names.
 - **LLM labels are noisy.** The judge saw 107 identical translations twice and changed its mind on 7.
 - **Some ideas failed, and they are reported here:** a larger encoder collapsed to one class, and giving the translator the previous lines of the scene did not reduce errors.
 
@@ -82,6 +83,20 @@ F1 is for the `error` class. "Test" is 705 lines labeled by the LLM judge. "150 
 - More training lines help a little: AUC 0.76, 0.79, 0.80 with 25%, 50% and 100% of the lines (one seed, and seeds differ by up to 0.05).
 
 ![Learning curve](visuals/learning_curve.png)
+
+### Error analysis of the final detector
+
+What it misses and where it raises false alarms (code: [`src/11_error_analysis.py`](src/11_error_analysis.py), numbers: [`results/error_analysis.json`](results/error_analysis.json)).
+
+![Error analysis](visuals/error_analysis.png)
+
+- **Few misses.** On the 150 lines it misses 4 of 51 errors. Two are wrong verb forms (such as "שהגידת") where the meaning is mostly clear, so the similarity score is high. On the 705 test lines the weakest types are also grammar (13 of 19 caught) and names (10 of 14), and the strongest is invented words (34 of 37). Some of these groups are small.
+- **The main problem is false alarms.** On the 150 lines it flags 40 of 99 acceptable lines. 16 of the 40 are awkward translations that the annotator did not count as errors.
+- **False alarms are concentrated in long lines and lines with names.** On the test set it flags 60% of the correct lines with 9 or more words, against 22% of the shorter ones, and 56% of the correct lines with a name, against 27% without one. Long lines do contain more real errors (56% vs. 29%), so part of this is a reasonable guess, but the ranking inside long lines is also weaker (AUC 0.71 vs. 0.88). The 150 lines point the same way, with groups too small to be sure.
+- **A fix that did not work:** adding the line length and a name flag to the score combination. Cross-validated AUC on validation did not improve (0.848 without, 0.848 with length, 0.847 with both), so the detector was not changed.
+- **Next idea:** send only the flagged lines that are long or contain a name to a large model for a second check.
+
+The causes of the 51 errors ([`hand_test_error_causes.csv`](data/samples/hand_test_error_causes.csv)) were assigned by an LLM: wrong word 24, idiom or fixed phrase 11, broken word 9, grammar 4, sentence meaning 2, name 1.
 
 ### Label quality
 
@@ -154,6 +169,7 @@ All stages run in Google Colab (GPU runtime for stages 03 and 05). Data lives in
 | 7. Context experiment: translate the pilot with and without the previous 3 lines (translator only) | `src/07_context_experiment.py` | `context_experiment.json` |
 | 8. Final comparison of all methods on the test set and the 150-line hand test set | `src/08_final_eval.py` | `final_eval.csv` |
 | 9. Large models on the same lines: zero-shot 20B and 120B, and the labeling judge | `src/09_llm_baselines.py` | `llm_baselines.json` |
+| 11. Error analysis of the final detector (runs locally, from `results/`) | `src/11_error_analysis.py` | `error_analysis.json` |
 | Figures (runs locally, from `results/`) | `src/make_figures.py` | `visuals/` |
 
 Unit tests for the shared helpers: `python -m pytest tests`. The Groq key goes in a Colab secret named `GROQ_API_KEY` (see `.env.example`).
@@ -188,6 +204,6 @@ docs/      decisions, progress log, related work
 ## About
 
 Course project in **Large Language Models and Their Applications**, Bar-Ilan University, 2026-27.
-Status: training and evaluation are done, error analysis and the final presentation are next ([progress log](docs/PROGRESS.md)).
+Status: training, evaluation and error analysis are done, the final presentation is next ([progress log](docs/PROGRESS.md)).
 
 Author: Roee Amsalem
