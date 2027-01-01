@@ -23,7 +23,7 @@ import lis_utils as U
 drive.mount('/content/drive')
 PROC_DIR = '/content/drive/MyDrive/LostInSubtitles/data/processed'
 OUT_DIR = '/content/drive/MyDrive/LostInSubtitles/results'
-login(userdata.get('HF_TOKEN'))
+login(userdata.get('HF_TOKEN').strip())
 
 data = {n: pd.read_csv(f'{PROC_DIR}/split_{n}.csv') for n in ['val', 'test']}
 data['hand'] = pd.read_csv(f'{REPO}/data/samples/hand_test_150_labels.csv')

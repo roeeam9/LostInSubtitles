@@ -32,7 +32,7 @@ hand = pd.read_csv(f'{REPO}/data/samples/hand_test_150_labels.csv')
 lines = pd.read_csv(f'{REPO}/results/detector_lines.csv')
 flagged = lines[(lines.split == 'hand') & (lines.pred == 1)].pair_id
 d = hand[hand.pair_id.isin(flagged)].copy()
-client = Groq(api_key=userdata.get('GROQ_API_KEY'))
+client = Groq(api_key=userdata.get('GROQ_API_KEY').strip())
 tokens = {}
 
 
