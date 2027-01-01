@@ -1,0 +1,6 @@
+{
+  "gpu": "Tesla T4",
+  "batch_size": 50,
+  "cuda": {"xlmr_one_seed_ms": 2.88, "labse_similarity_ms": 3.41, "final_detector_ms": 12.05},
+  "cpu": {"xlmr_one_seed_ms": 117.38, "labse_similarity_ms": 109.92, "final_detector_ms": 462.06}
+}

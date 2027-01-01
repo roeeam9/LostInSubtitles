@@ -66,3 +66,10 @@ kiwi = load_from_checkpoint(download_model('Unbabel/wmt22-cometkiwi-da'))
 scores = kiwi.predict([{'src': s, 'mt': m} for s, m in pairs], batch_size=32, gpus=1).scores
 print('KIWI AUC', U.binary_metrics(y, y, [-s for s in scores])['auc'])
 print('KIWI', json.dumps([round(float(s), 4) for s in scores]))
+
+# %% Cell 4: is the detector better than CometKiwi on the same lines?
+lines = pd.read_csv(f'{REPO}/results/detector_lines.csv')
+final = lines[lines.split == 'hand'].set_index('pair_id').score.loc[hand.pair_id].values
+minus = [-s for s in scores]
+print('DETECTOR AUC', U.binary_metrics(y, y, final)['auc'],
+      'DIFF CI', U.bootstrap_auc_diff(y, final, minus))
